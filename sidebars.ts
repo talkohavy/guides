@@ -118,6 +118,63 @@ const sidebars: SidebarsConfig = {
           label: '- How to design a rate limiter?',
         },
         {
+          type: 'category',
+          label: '- How to design a system?',
+          items: [
+            {
+              type: 'doc',
+              id: 'knowledge/how-to-design-a-system/start-here',
+              label: '- Start Here',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/how-to-design-a-system/the-framework',
+              label: '- The Framework',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/how-to-design-a-system/the-vocabulary',
+              label: '- The Vocabulary',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/how-to-design-a-system/back-of-the-envelope',
+              label: '- Back-of-the-Envelope Math',
+            },
+            {
+              type: 'category',
+              label: '- Worked Examples',
+              items: [
+                {
+                  type: 'doc',
+                  id: 'knowledge/how-to-design-a-system/examples/url-shortener',
+                  label: '- URL Shortener',
+                },
+                {
+                  type: 'doc',
+                  id: 'knowledge/how-to-design-a-system/examples/news-feed',
+                  label: '- News Feed',
+                },
+                {
+                  type: 'doc',
+                  id: 'knowledge/how-to-design-a-system/examples/chat-app',
+                  label: '- Chat App',
+                },
+                {
+                  type: 'doc',
+                  id: 'knowledge/how-to-design-a-system/examples/ticket-booking',
+                  label: '- Ticket Booking',
+                },
+                {
+                  type: 'doc',
+                  id: 'knowledge/how-to-design-a-system/examples/video-platform',
+                  label: '- Video Platform',
+                },
+              ],
+            },
+          ],
+        },
+        {
           type: 'doc',
           id: 'knowledge/how-to-scale-a-database',
           label: '- How to scale a database?',
