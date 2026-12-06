@@ -104,6 +104,8 @@ Servers spread around the world that cache content close to the users. Used for 
 
 🗣️ "Static assets and media are served from a CDN, so most of that traffic never reaches our servers, and users get low latency from a nearby edge location."
 
+For the full picture (every strategy, eviction policy, invalidation race and failure mode), see the [Caching guides](../caching/introduction.md).
+
 ---
 
 ## 3. Databases
