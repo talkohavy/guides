@@ -42,6 +42,54 @@ const sidebars: SidebarsConfig = {
           label: '- Bloom Filter',
         },
         {
+          type: 'category',
+          label: '- Caching',
+          items: [
+            {
+              type: 'doc',
+              id: 'knowledge/caching/introduction',
+              label: '- Introduction',
+              key: 'caching-introduction',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/caching/caching-strategies',
+              label: '- Caching Strategies',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/caching/eviction-policies',
+              label: '- Eviction Policies',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/caching/cache-invalidation',
+              label: '- Invalidation & Consistency',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/caching/cache-failure-modes',
+              label: '- Failure Modes',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/caching/distributed-caching',
+              label: '- Distributed Caching',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/caching/http-caching',
+              label: '- HTTP Caching',
+            },
+            {
+              type: 'doc',
+              id: 'knowledge/caching/cheat-sheet',
+              label: '- Cheat Sheet',
+              key: 'caching-cheat-sheet',
+            },
+          ],
+        },
+        {
           type: 'doc',
           id: 'programming/cryptography-concepts',
           label: '- Cryptography Concepts',
