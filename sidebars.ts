@@ -1367,6 +1367,16 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: 'doc',
+              id: 'programming/terminal-god/ifconfig',
+              label: '- ifconfig',
+            },
+            {
+              type: 'doc',
+              id: 'programming/terminal-god/ip',
+              label: '- ip',
+            },
+            {
+              type: 'doc',
               id: 'programming/terminal-god/journalctl',
               label: '- JournalCtl',
             },
