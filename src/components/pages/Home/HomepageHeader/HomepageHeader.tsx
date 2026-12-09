@@ -24,9 +24,14 @@ export default function HomepageHeader() {
           {translate({ id: 'pages.home.tagline', message: "All the tutorials you'll ever need as a developer" })}
           &nbsp;⏱️
         </p>
+
         <div className={styles.buttons}>
+          <Link className='button button--secondary button--lg myButton' to='/docs/category/knowledge-base/'>
+            {translate({ id: 'pages.home.mainButton', message: 'Concept Guides' })}
+          </Link>
+
           <Link className='button button--secondary button--lg myButton' to='/docs/programming'>
-            {translate({ id: 'pages.home.mainButton', message: 'Docusaurus Tutorial - 5min' })}
+            {translate({ id: 'pages.home.mainButton', message: 'Specific Technologies' })}
           </Link>
         </div>
       </div>

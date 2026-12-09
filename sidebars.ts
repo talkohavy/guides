@@ -273,7 +273,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Programming',
       collapsible: true, // Set the category to be collapsible
-      collapsed: false, // Set the category to be initially collapsed or open by default
+      collapsed: true, // Set the category to be initially collapsed or open by default
       link: {
         type: 'generated-index',
         title: 'Programming Guides',
@@ -317,6 +317,24 @@ const sidebars: SidebarsConfig = {
           type: 'doc',
           id: 'programming/aws-kubernetes',
           label: '- AWS Kubernetes',
+        },
+        {
+          type: 'category',
+          label: '- Caches',
+          link: {
+            type: 'generated-index',
+            title: 'Caches Guides',
+            description: 'All about caches',
+            slug: '/caches',
+            keywords: ['cache'],
+          },
+          items: [
+            {
+              type: 'doc',
+              id: 'programming/caches/redis',
+              label: '- Redis',
+            },
+          ],
         },
         {
           type: 'doc',
@@ -456,11 +474,6 @@ const sidebars: SidebarsConfig = {
                   ],
                 },
               ],
-            },
-            {
-              type: 'doc',
-              id: 'programming/databases/redis',
-              label: '- Redis',
             },
           ],
         },
