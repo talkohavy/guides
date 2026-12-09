@@ -204,7 +204,7 @@ Like a queue, but messages are **kept** (for days), many consumer groups can rea
 
 🗣️ "I'd publish a `VideoUploaded` event to Kafka. The transcoder, the search indexer and the notification service each consume it independently, and adding a new consumer later doesn't touch the producer."
 
-See the [Kafka guides](../../programming/devops/kafka/introduction.md).
+See the [Kafka guides](../../tech/devops/kafka/introduction.md).
 
 ### - C. Pub/sub
 
@@ -220,7 +220,7 @@ One message, many subscribers. Each subscriber gets its own copy.
 
 🗣️ "The queue gives us at-least-once delivery, so the consumer must be **idempotent**. I'd dedupe by message ID, so processing the same message twice has no extra effect."
 
-See [Delivery Guarantees](../../programming/devops/kafka/delivery-guarantees.md) and [Idempotent Consumers](../../programming/devops/kafka/idempotent-consumers.md).
+See [Delivery Guarantees](../../tech/devops/kafka/delivery-guarantees.md) and [Idempotent Consumers](../../tech/devops/kafka/idempotent-consumers.md).
 
 ### - E. Dead letter queue (DLQ)
 
@@ -240,24 +240,24 @@ Writing to the database and publishing an event can't be atomic across two syste
 
 🗣️ "To avoid the dual-write problem, I'd use the transactional outbox pattern: the order and its event are committed in one transaction, and a relay publishes the event to Kafka."
 
-See [Transactional Outbox](../../programming/devops/kafka/transactional-outbox.md).
+See [Transactional Outbox](../../tech/devops/kafka/transactional-outbox.md).
 
 ---
 
 ## 6. Reliability & resilience
 
-| Term                                  | One line                                                           | 🗣️ Say it like this                                                                                   |
-| ------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| **Single point of failure (SPOF)**    | One component whose death takes the system down                    | "The database primary is a single point of failure, so I'd set up a standby with automatic failover." |
-| **Redundancy**                        | Running more than one of everything                                | "We run at least 2 instances of every service, across 2 availability zones."                         |
-| **Failover**                          | Switching to a standby when the primary dies                       | "If the primary dies, a replica gets promoted automatically."                                        |
-| **Timeouts**                          | Never wait forever for a dependency                                | "Every outgoing call has a timeout, so a slow dependency can't tie up all our threads."             |
-| **Retries with exponential backoff + jitter** | Retry after 1s, 2s, 4s... plus randomness                 | "Clients retry with exponential backoff and jitter, so a recovering service isn't hit by a synchronized wave." |
-| **Circuit breaker**                   | After many failures, stop calling a dependency for a while         | "If the payment provider starts failing, the circuit breaker opens and we fail fast instead of piling up requests." |
-| **Graceful degradation**              | Lose a feature instead of the whole system                         | "If the recommendation service is down, we show trending items instead of an error page."          |
-| **Bulkhead**                          | Isolate resources so one failure can't drain everything            | "Separate connection pools per dependency, so a slow search service can't starve checkout."         |
-| **Rate limiting**                     | Cap requests per client                                            | "I'd rate limit per user at the gateway, to protect against abuse and noisy neighbors."             |
-| **Idempotency**                       | Doing it twice has the same effect as once                         | "The payment endpoint takes an idempotency key, so a client retry never double-charges."            |
+| Term                                          | One line                                                   | 🗣️ Say it like this                                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Single point of failure (SPOF)**            | One component whose death takes the system down            | "The database primary is a single point of failure, so I'd set up a standby with automatic failover."               |
+| **Redundancy**                                | Running more than one of everything                        | "We run at least 2 instances of every service, across 2 availability zones."                                        |
+| **Failover**                                  | Switching to a standby when the primary dies               | "If the primary dies, a replica gets promoted automatically."                                                       |
+| **Timeouts**                                  | Never wait forever for a dependency                        | "Every outgoing call has a timeout, so a slow dependency can't tie up all our threads."                             |
+| **Retries with exponential backoff + jitter** | Retry after 1s, 2s, 4s... plus randomness                  | "Clients retry with exponential backoff and jitter, so a recovering service isn't hit by a synchronized wave."      |
+| **Circuit breaker**                           | After many failures, stop calling a dependency for a while | "If the payment provider starts failing, the circuit breaker opens and we fail fast instead of piling up requests." |
+| **Graceful degradation**                      | Lose a feature instead of the whole system                 | "If the recommendation service is down, we show trending items instead of an error page."                           |
+| **Bulkhead**                                  | Isolate resources so one failure can't drain everything    | "Separate connection pools per dependency, so a slow search service can't starve checkout."                         |
+| **Rate limiting**                             | Cap requests per client                                    | "I'd rate limit per user at the gateway, to protect against abuse and noisy neighbors."                             |
+| **Idempotency**                               | Doing it twice has the same effect as once                 | "The payment endpoint takes an idempotency key, so a client retry never double-charges."                            |
 
 See [How to design a rate limiter?](../how-to-design-a-rate-limiter.md).
 
@@ -265,12 +265,12 @@ See [How to design a rate limiter?](../how-to-design-a-rate-limiter.md).
 
 ## 7. Real-time communication
 
-| Technique        | How it works                                                       | Use it when                                         |
-| ---------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
-| **Short polling** | Client asks "anything new?" every few seconds                     | Updates are rare and latency doesn't matter         |
-| **Long polling** | Client asks, server holds the request open until there's data     | Simple real-time, works everywhere                  |
-| **SSE** (Server-Sent Events) | One long-lived HTTP response, server pushes events     | Server → client only (notifications, live scores)   |
-| **WebSocket**    | A persistent, bidirectional connection                             | Both sides send often (chat, games, collaboration)  |
+| Technique                    | How it works                                                  | Use it when                                        |
+| ---------------------------- | ------------------------------------------------------------- | -------------------------------------------------- |
+| **Short polling**            | Client asks "anything new?" every few seconds                 | Updates are rare and latency doesn't matter        |
+| **Long polling**             | Client asks, server holds the request open until there's data | Simple real-time, works everywhere                 |
+| **SSE** (Server-Sent Events) | One long-lived HTTP response, server pushes events            | Server → client only (notifications, live scores)  |
+| **WebSocket**                | A persistent, bidirectional connection                        | Both sides send often (chat, games, collaboration) |
 
 🗣️ "Chat is bidirectional and latency-sensitive, so I'd use WebSockets. For a live scoreboard where only the server pushes, SSE would be simpler, and it works over plain HTTP."
 
@@ -306,12 +306,12 @@ A lock shared by many servers, usually in Redis (`SET key value NX PX 30000`). A
 
 ## 9. IDs
 
-| Approach                     | Pros                                      | Cons                                               |
-| ---------------------------- | ----------------------------------------- | -------------------------------------------------- |
-| **Auto-increment**           | Simple, small, ordered                    | Single source, doesn't work across shards, guessable |
-| **UUID v4**                  | Generated anywhere, no coordination       | 128 bits, random, so bad for index locality        |
-| **Snowflake-style** (timestamp + machine ID + sequence) | 64 bits, roughly time-sortable, generated anywhere | Needs a unique machine ID, depends on clocks |
-| **UUID v7**                  | Like UUID, but time-ordered               | Still 128 bits                                     |
+| Approach                                                | Pros                                               | Cons                                                 |
+| ------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| **Auto-increment**                                      | Simple, small, ordered                             | Single source, doesn't work across shards, guessable |
+| **UUID v4**                                             | Generated anywhere, no coordination                | 128 bits, random, so bad for index locality          |
+| **Snowflake-style** (timestamp + machine ID + sequence) | 64 bits, roughly time-sortable, generated anywhere | Needs a unique machine ID, depends on clocks         |
+| **UUID v7**                                             | Like UUID, but time-ordered                        | Still 128 bits                                       |
 
 🗣️ "I'd use Snowflake-style IDs. They're 64-bit, generated without coordination, and roughly sorted by time, so sorting by ID is sorting by creation time, which makes cursor pagination trivial."
 
@@ -341,15 +341,15 @@ A lock shared by many servers, usually in Redis (`SET key value NX PX 30000`). A
 
 Every design decision is one of these. Name the pair, then say which side you choose **and why**:
 
-| You gain                 | You pay                          | Example                                                  |
-| ------------------------ | -------------------------------- | -------------------------------------------------------- |
-| Read speed               | Write speed + storage            | Indexes, denormalization, fan-out on write               |
-| Availability             | Consistency                      | Eventually consistent feed                               |
-| Consistency              | Latency + availability           | Synchronous replication, distributed transactions        |
-| Low latency              | Freshness                        | Caching with a TTL                                       |
-| Decoupling & resilience  | Complexity + eventual consistency | Queues and events instead of direct calls              |
-| Simplicity               | Scale ceiling                    | Monolith + one Postgres                                  |
-| Accuracy                 | Memory / cost                    | Exact counts vs approximate (HyperLogLog, Bloom filter)  |
+| You gain                | You pay                           | Example                                                 |
+| ----------------------- | --------------------------------- | ------------------------------------------------------- |
+| Read speed              | Write speed + storage             | Indexes, denormalization, fan-out on write              |
+| Availability            | Consistency                       | Eventually consistent feed                              |
+| Consistency             | Latency + availability            | Synchronous replication, distributed transactions       |
+| Low latency             | Freshness                         | Caching with a TTL                                      |
+| Decoupling & resilience | Complexity + eventual consistency | Queues and events instead of direct calls               |
+| Simplicity              | Scale ceiling                     | Monolith + one Postgres                                 |
+| Accuracy                | Memory / cost                     | Exact counts vs approximate (HyperLogLog, Bloom filter) |
 
 🗣️ "This is a classic read vs write trade-off. We do more work at write time, so reads become a single lookup. Since reads outnumber writes 100 to 1, that's a good deal."
 

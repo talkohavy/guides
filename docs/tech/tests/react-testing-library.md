@@ -31,7 +31,7 @@ Install these:
 pnpm add -D @testing-library/dom @testing-library/jest-dom @testing-library/react jest jest-environment-jsdom ts-jest
 ```
 
-And check out [how to configure `jest` in your project](/docs/programming/tests/jest#1-installation)
+And check out [how to configure `jest` in your project](/docs/tech/tests/jest#1-installation)
 
 Then, create a `setup.tsx` file with the contents:
 

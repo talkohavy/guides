@@ -7,9 +7,9 @@
     "message": "Photoshop",
     "description": "The label for category Photoshop in sidebar mySidebar"
   },
-  "sidebar.mySidebar.category.Programming": {
-    "message": "Programming",
-    "description": "The label for category Programming in sidebar mySidebar"
+  "sidebar.mySidebar.category.Technologies": {
+    "message": "Technologies",
+    "description": "The label for category Technologies in sidebar mySidebar"
   },
   "sidebar.mySidebar.category.Software Concepts": {
     "message": "Software Concepts",

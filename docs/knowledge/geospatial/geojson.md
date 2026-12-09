@@ -175,7 +175,7 @@ A cousin of the **GeoJSON** is the **TopoJSON**. **TopoJSON** stores a shared bo
 
 A [spatial database](./spatial-databases.md) does not store your feature as JSON. It keeps shapes in its own binary format, and speaks **WKB**.
 
-GeoJSON is how a shape gets in from the browser, and how it comes back out to the map. In PostgreSQL that's `ST_GeomFromGeoJSON` on the way in and `ST_AsGeoJSON` on the way out, covered in [PostGIS: GeoJSON in and out](../../programming/databases/postgresql/postgis.md#hands-on-geojson-in-and-out).
+GeoJSON is how a shape gets in from the browser, and how it comes back out to the map. In PostgreSQL that's `ST_GeomFromGeoJSON` on the way in and `ST_AsGeoJSON` on the way out, covered in [PostGIS: GeoJSON in and out](../../tech/databases/postgresql/postgis.md#6-hands-on-geojson-in-and-out).
 
 And when a server hands features to a client over HTTP, there's a standard for that too: [OGC API - Features](./ogc-api-features.md).
 

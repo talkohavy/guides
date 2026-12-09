@@ -45,13 +45,13 @@ What works is 3 layers, each one fixing a different problem:
 
 Almost every system design question is a remix of a few **archetypes**. Each archetype has one core challenge. Learn the archetype, and you can answer all of its remixes.
 
-| Archetype                         | Worked example                                 | The core challenge                                          | Same archetype as...                                         |
-| --------------------------------- | ---------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
-| **Read-heavy lookup**             | [URL Shortener](./examples/url-shortener.md)   | Caching, unique ID generation, reads far outnumber writes    | Pastebin, config service, link previews                      |
-| **Fan-out**                       | [News Feed](./examples/news-feed.md)           | One write must reach millions of readers                     | Twitter, Instagram, notifications, activity feed             |
-| **Real-time**                     | [Chat App](./examples/chat-app.md)             | Persistent connections, message ordering, delivery guarantees | WhatsApp, Slack, live comments, multiplayer lobby            |
-| **Contention & correctness**      | [Ticket Booking](./examples/ticket-booking.md) | Many users fighting over the same item, no double booking    | Ticketmaster, hotel booking, flash sales, payments, inventory |
-| **Heavy media & async pipelines** | [Video Platform](./examples/video-platform.md) | Huge files, background processing, global delivery           | YouTube, Netflix, Dropbox, image upload                      |
+| Archetype                         | Worked example                                 | The core challenge                                            | Same archetype as...                                          |
+| --------------------------------- | ---------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Read-heavy lookup**             | [URL Shortener](./examples/url-shortener.md)   | Caching, unique ID generation, reads far outnumber writes     | Pastebin, config service, link previews                       |
+| **Fan-out**                       | [News Feed](./examples/news-feed.md)           | One write must reach millions of readers                      | Twitter, Instagram, notifications, activity feed              |
+| **Real-time**                     | [Chat App](./examples/chat-app.md)             | Persistent connections, message ordering, delivery guarantees | WhatsApp, Slack, live comments, multiplayer lobby             |
+| **Contention & correctness**      | [Ticket Booking](./examples/ticket-booking.md) | Many users fighting over the same item, no double booking     | Ticketmaster, hotel booking, flash sales, payments, inventory |
+| **Heavy media & async pipelines** | [Video Platform](./examples/video-platform.md) | Huge files, background processing, global delivery            | YouTube, Netflix, Dropbox, image upload                       |
 
 Together they touch nearly every building block an interviewer expects: load balancers, caches, CDNs, SQL vs NoSQL, replication, sharding, queues, WebSockets, locking, idempotency, object storage, and background workers.
 

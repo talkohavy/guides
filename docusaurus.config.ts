@@ -1,6 +1,5 @@
 import { themes as prismThemes } from 'prism-react-renderer';
-import { APP_URLS } from './utils/appConstants';
-import { IMAGES } from './utils/images';
+import { APP_URLS, IMAGES } from './src/common/constants';
 import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 
@@ -113,8 +112,23 @@ const config: Config = {
           type: 'docSidebar',
           sidebarId: 'mySidebar',
           position: 'left',
-          label: 'Guides',
-          href: APP_URLS.docs.programming.index,
+          label: 'Concept Guides',
+          href: APP_URLS.docs.tech.index,
+          alt: 'Developer Guides',
+          // target: '_blank', // <--- defaults to _self
+          // src: 'img/logo.svg',
+          // srcDark: 'img/logo_dark.svg',
+          // width: 132,
+          // height: 132,
+          // className: 'custom-navbar-logo-class',
+          // style: { border: 'solid red' },
+        },
+        {
+          type: 'docSidebar',
+          sidebarId: 'mySidebar',
+          position: 'left',
+          label: 'Tech Guides',
+          href: APP_URLS.docs.tech.index,
           alt: 'Developer Guides',
           // target: '_blank', // <--- defaults to _self
           // src: 'img/logo.svg',
@@ -153,7 +167,7 @@ const config: Config = {
       links: [
         {
           title: 'Docs',
-          items: [{ label: 'Tutorial', to: APP_URLS.docs.programming.index }],
+          items: [{ label: 'Tutorial', to: APP_URLS.docs.tech.index }],
         },
         {
           title: 'Community',

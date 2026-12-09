@@ -1,0 +1,12 @@
+{
+  "label": "- Tech Guides",
+  "position": 0,
+  "link": {
+    "type": "generated-index",
+    "slug": "tech",
+    "title": "Technology Guides - overview",
+    "description": "All the specific technologies guides in one place!"
+  },
+  "collapsed": true,
+  "collapsible": true
+}

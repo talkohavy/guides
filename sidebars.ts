@@ -19,13 +19,13 @@ const sidebars: SidebarsConfig = {
   mySidebar: [
     {
       type: 'category',
-      label: 'Knowledge Base',
+      label: 'Concept Guides',
       description: 'Things I will surely forget',
       collapsible: true, // Set the category to be collapsible
       collapsed: true, // Set the category to be initially collapsed or open by default
       link: {
         type: 'generated-index',
-        title: 'Knowledge Base',
+        title: 'Concept Guides',
         description: 'Things to remember',
         slug: '/category/knowledge-base',
         keywords: ['knowledge'],
@@ -91,7 +91,7 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'doc',
-          id: 'programming/cryptography-concepts',
+          id: 'tech/cryptography-concepts',
           label: '- Cryptography Concepts',
         },
         {
@@ -271,14 +271,14 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: 'Programming',
+      label: 'Tech Guides',
       collapsible: true, // Set the category to be collapsible
       collapsed: true, // Set the category to be initially collapsed or open by default
       link: {
         type: 'generated-index',
-        title: 'Programming Guides',
+        title: 'Technology Guides',
         description: 'All the information a developer needs',
-        slug: '/programming', // defaults to: '/category/[categoryName]'
+        slug: '/tech', // defaults to: '/category/[categoryName]'
         keywords: ['programming', 'git', 'css', 'ssh', 'docker', 'helm', 'node', 'nestjs'],
         image: '/img/undraw_docusaurus_react.svg',
       },
@@ -288,34 +288,34 @@ const sidebars: SidebarsConfig = {
           label: '- Init Project',
           link: {
             type: 'doc',
-            id: 'programming/init-project/index',
+            id: 'tech/init-project/index',
           },
           items: [
             {
               type: 'doc',
-              id: 'programming/init-project/eslint-config',
+              id: 'tech/init-project/eslint-config',
               label: '- eslint.config.mjs',
             },
             {
               type: 'doc',
-              id: 'programming/init-project/prettier-config',
+              id: 'tech/init-project/prettier-config',
               label: '- .prettierrc.mjs',
             },
             {
               type: 'doc',
-              id: 'programming/init-project/biome-json',
+              id: 'tech/init-project/biome-json',
               label: '- biome.json',
             },
             {
               type: 'doc',
-              id: 'programming/init-project/npm-scripts',
+              id: 'tech/init-project/npm-scripts',
               label: '- npm scripts',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/aws-kubernetes',
+          id: 'tech/aws-kubernetes',
           label: '- AWS Kubernetes',
         },
         {
@@ -331,19 +331,19 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/caches/redis',
+              id: 'tech/caches/redis',
               label: '- Redis',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/certificates',
+          id: 'tech/certificates',
           label: '- Certificates',
         },
         {
           type: 'doc',
-          id: 'programming/css',
+          id: 'tech/css',
           label: '- CSS',
         },
         {
@@ -359,17 +359,17 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/databases/elasticsearch',
+              id: 'tech/databases/elasticsearch',
               label: '- ElasticSearch',
             },
             {
               type: 'doc',
-              id: 'programming/databases/indexed-db',
+              id: 'tech/databases/indexed-db',
               label: '- IndexedDB',
             },
             {
               type: 'doc',
-              id: 'programming/databases/mongodb',
+              id: 'tech/databases/mongodb',
               label: '- MongoDB',
             },
             {
@@ -385,52 +385,52 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/getting-started',
+                  id: 'tech/databases/postgresql/getting-started',
                   label: '- Getting Started',
                   key: 'postgresql-getting-started',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/create-database',
+                  id: 'tech/databases/postgresql/create-database',
                   label: '- Create Database',
                   key: 'postgresql-create-database',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/add-connection-password',
+                  id: 'tech/databases/postgresql/add-connection-password',
                   label: '- Add Role & Password',
                   key: 'postgresql-add-connection-password',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/cli-commands',
+                  id: 'tech/databases/postgresql/cli-commands',
                   label: '- CLI Commands',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/connection-flow',
+                  id: 'tech/databases/postgresql/connection-flow',
                   label: '- Connection Flow',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/create-table',
+                  id: 'tech/databases/postgresql/create-table',
                   label: '- Create Table',
                   key: 'postgresql-create-table',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/client-authentication',
+                  id: 'tech/databases/postgresql/client-authentication',
                   label: '- Client Authentication',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/configuration',
+                  id: 'tech/databases/postgresql/configuration',
                   label: '- Configuration',
                   key: 'postgresql-configuration',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/databases/postgresql/interactive-shell-commands',
+                  id: 'tech/databases/postgresql/interactive-shell-commands',
                   label: '- Interactive Shell Commands',
                 },
                 {
@@ -439,19 +439,19 @@ const sidebars: SidebarsConfig = {
                   items: [
                     {
                       type: 'doc',
-                      id: 'programming/databases/postgresql/replication',
+                      id: 'tech/databases/postgresql/replication',
                       label: '- Replication',
                       key: 'postgresql-replication',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/databases/postgresql/partitioning',
+                      id: 'tech/databases/postgresql/partitioning',
                       label: '- Partitioning',
                       key: 'postgresql-partitioning',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/databases/postgresql/sharding',
+                      id: 'tech/databases/postgresql/sharding',
                       label: '- Sharding',
                       key: 'postgresql-sharding',
                     },
@@ -463,12 +463,12 @@ const sidebars: SidebarsConfig = {
                   items: [
                     {
                       type: 'doc',
-                      id: 'programming/databases/postgresql/postgis',
+                      id: 'tech/databases/postgresql/postgis',
                       label: '- PostGIS',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/databases/postgresql/gist',
+                      id: 'tech/databases/postgresql/gist',
                       label: '- GiST',
                     },
                   ],
@@ -501,33 +501,33 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/devops/docker/most-useful-commands',
+                  id: 'tech/devops/docker/most-useful-commands',
                   label: '- Most Useful Commands',
                   key: 'docker-most-useful-commands',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/docker/docker-commands',
+                  id: 'tech/devops/docker/docker-commands',
                   label: '- All Docker Commands',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/docker/how-to-create-a-dockerfile',
+                  id: 'tech/devops/docker/how-to-create-a-dockerfile',
                   label: '- How to Create a Dockerfile',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/docker/avoiding-architecture-mismatch',
+                  id: 'tech/devops/docker/avoiding-architecture-mismatch',
                   label: '- Avoiding Architecture Mismatch',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/docker/docker-compose-commands',
+                  id: 'tech/devops/docker/docker-compose-commands',
                   label: '- Docker Compose Commands',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/docker/how-to-create-a-docker-compose-file',
+                  id: 'tech/devops/docker/how-to-create-a-docker-compose-file',
                   label: '- How to Create a Docker-Compose File',
                 },
               ],
@@ -545,7 +545,7 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/devops/kafka/introduction',
+                  id: 'tech/devops/kafka/introduction',
                   label: '- Introduction',
                   key: 'kafka-introduction',
                 },
@@ -555,17 +555,17 @@ const sidebars: SidebarsConfig = {
                   items: [
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/core-concepts',
+                      id: 'tech/devops/kafka/core-concepts',
                       label: '- Core Concepts',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/keys-partitioning-and-ordering',
+                      id: 'tech/devops/kafka/keys-partitioning-and-ordering',
                       label: '- Keys, Partitioning & Ordering',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/delivery-guarantees',
+                      id: 'tech/devops/kafka/delivery-guarantees',
                       label: '- Delivery Guarantees',
                       key: 'kafka-delivery-guarantees',
                     },
@@ -577,22 +577,22 @@ const sidebars: SidebarsConfig = {
                   items: [
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/running-kafka-locally',
+                      id: 'tech/devops/kafka/running-kafka-locally',
                       label: '- Running Kafka Locally',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/nodejs-setup',
+                      id: 'tech/devops/kafka/nodejs-setup',
                       label: '- Node.js Setup',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/producing-messages',
+                      id: 'tech/devops/kafka/producing-messages',
                       label: '- Producing Messages',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/consuming-messages',
+                      id: 'tech/devops/kafka/consuming-messages',
                       label: '- Consuming Messages',
                     },
                   ],
@@ -603,17 +603,17 @@ const sidebars: SidebarsConfig = {
                   items: [
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/retries-and-dead-letter-queues',
+                      id: 'tech/devops/kafka/retries-and-dead-letter-queues',
                       label: '- Retries & Dead Letter Queues',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/idempotent-consumers',
+                      id: 'tech/devops/kafka/idempotent-consumers',
                       label: '- Idempotent Consumers',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/transactional-outbox',
+                      id: 'tech/devops/kafka/transactional-outbox',
                       label: '- Transactional Outbox',
                     },
                   ],
@@ -624,27 +624,27 @@ const sidebars: SidebarsConfig = {
                   items: [
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/message-schemas-and-evolution',
+                      id: 'tech/devops/kafka/message-schemas-and-evolution',
                       label: '- Schemas & Evolution',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/topic-design',
+                      id: 'tech/devops/kafka/topic-design',
                       label: '- Topic Design',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/consumer-lag-and-throughput',
+                      id: 'tech/devops/kafka/consumer-lag-and-throughput',
                       label: '- Consumer Lag & Throughput',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/replaying-messages',
+                      id: 'tech/devops/kafka/replaying-messages',
                       label: '- Replaying Messages',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/exactly-once',
+                      id: 'tech/devops/kafka/exactly-once',
                       label: '- Exactly-Once',
                     },
                   ],
@@ -655,22 +655,22 @@ const sidebars: SidebarsConfig = {
                   items: [
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/testing',
+                      id: 'tech/devops/kafka/testing',
                       label: '- Testing',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/common-pitfalls',
+                      id: 'tech/devops/kafka/common-pitfalls',
                       label: '- Common Pitfalls',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/production-checklist',
+                      id: 'tech/devops/kafka/production-checklist',
                       label: '- Production Checklist',
                     },
                     {
                       type: 'doc',
-                      id: 'programming/devops/kafka/cheat-sheet',
+                      id: 'tech/devops/kafka/cheat-sheet',
                       label: '- Cheat Sheet',
                     },
                   ],
@@ -690,48 +690,48 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/overview',
+                  id: 'tech/devops/kubernetes/overview',
                   label: '- Overview',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/most-useful-commands',
+                  id: 'tech/devops/kubernetes/most-useful-commands',
                   label: '- Most Useful Commands',
                   key: 'kubernetes-most-useful-commands',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/kubectl-commands',
+                  id: 'tech/devops/kubernetes/kubectl-commands',
                   label: '- All Kubectl Commands',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/resources',
+                  id: 'tech/devops/kubernetes/resources',
                   label: '- Resources',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/kubernetes-api-server',
+                  id: 'tech/devops/kubernetes/kubernetes-api-server',
                   label: '- kube-apiserver',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/architecture-and-concepts',
+                  id: 'tech/devops/kubernetes/architecture-and-concepts',
                   label: '- Architecture and Concepts',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/kubernetes-rbac',
+                  id: 'tech/devops/kubernetes/kubernetes-rbac',
                   label: '- RBAC',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/troubleshooting',
+                  id: 'tech/devops/kubernetes/troubleshooting',
                   label: '- Troubleshooting',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/kubernetes/minikube',
+                  id: 'tech/devops/kubernetes/minikube',
                   label: '- Minikube',
                 },
               ],
@@ -749,42 +749,42 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/introduction',
+                  id: 'tech/devops/helm/introduction',
                   label: '- Introduction',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/helm-architecture-and-concepts',
+                  id: 'tech/devops/helm/helm-architecture-and-concepts',
                   label: '- Architecture & Concepts',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/helm-install-deep-dive',
+                  id: 'tech/devops/helm/helm-install-deep-dive',
                   label: '- Helm Install: Deep Dive',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/helm-upgrade-deep-dive',
+                  id: 'tech/devops/helm/helm-upgrade-deep-dive',
                   label: '- Helm Upgrade: Deep Dive',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/maintain-a-chart',
+                  id: 'tech/devops/helm/maintain-a-chart',
                   label: '- Maintain a Chart',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/helm-strategies',
+                  id: 'tech/devops/helm/helm-strategies',
                   label: '- Helm Strategies',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/daily-workflow',
+                  id: 'tech/devops/helm/daily-workflow',
                   label: '- Daily Workflow',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/helm/helm-commands',
+                  id: 'tech/devops/helm/helm-commands',
                   label: '- All helm Commands',
                 },
               ],
@@ -802,28 +802,28 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/devops/circleci/benefits-of-circleci',
+                  id: 'tech/devops/circleci/benefits-of-circleci',
                   label: '- Benefits of CircleCI',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/circleci/getting-started',
+                  id: 'tech/devops/circleci/getting-started',
                   label: '- Getting Started',
                   key: 'circleci-getting-started',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/circleci/using-contexts',
+                  id: 'tech/devops/circleci/using-contexts',
                   label: '- Using Contexts',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/circleci/data-persistence',
+                  id: 'tech/devops/circleci/data-persistence',
                   label: '- Data Persistence',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/circleci/dynamic-configuration',
+                  id: 'tech/devops/circleci/dynamic-configuration',
                   label: '- Dynamic Configuration',
                 },
               ],
@@ -841,19 +841,19 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/devops/prometheus/getting-started',
+                  id: 'tech/devops/prometheus/getting-started',
                   label: '- Getting Started',
                   key: 'prometheus-getting-started',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/prometheus/named-volume',
+                  id: 'tech/devops/prometheus/named-volume',
                   label: '- Named Volume',
                   key: 'prometheus-named-volume',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/devops/prometheus/custom-configuration',
+                  id: 'tech/devops/prometheus/custom-configuration',
                   label: '- Custom Configuration',
                   key: 'prometheus-custom-configuration',
                 },
@@ -874,49 +874,49 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/git/lazy-git',
+              id: 'tech/git/lazy-git',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-reflog',
+              id: 'tech/git/git-reflog',
               label: 'Git Ref Log',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-push',
+              id: 'tech/git/git-push',
               label: 'Git Push',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-url',
+              id: 'tech/git/git-url',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-branch',
+              id: 'tech/git/git-branch',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-alias',
+              id: 'tech/git/git-alias',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-tags',
+              id: 'tech/git/git-tags',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-config',
+              id: 'tech/git/git-config',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-split-diffs',
+              id: 'tech/git/git-split-diffs',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-hooks-with-husky',
+              id: 'tech/git/git-hooks-with-husky',
             },
             {
               type: 'doc',
-              id: 'programming/git/git-special',
+              id: 'tech/git/git-special',
               label: '- Git Special',
             },
           ],
@@ -934,78 +934,78 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/golang/motivation',
+              id: 'tech/golang/motivation',
               label: '- Motivation',
             },
             {
               type: 'doc',
-              id: 'programming/golang/getting-started',
+              id: 'tech/golang/getting-started',
               label: '- Getting Started',
               key: 'golang-getting-started',
             },
             {
               type: 'doc',
-              id: 'programming/golang/printing',
+              id: 'tech/golang/printing',
               label: '- Printing',
               key: 'golang-printing',
             },
             {
               type: 'doc',
-              id: 'programming/golang/variables',
+              id: 'tech/golang/variables',
               label: '- Variables',
               key: 'golang-variables',
             },
             {
               type: 'doc',
-              id: 'programming/golang/data-types',
+              id: 'tech/golang/data-types',
               label: '- Data Types',
               key: 'golang-data-types',
             },
             {
               type: 'doc',
-              id: 'programming/golang/pointers',
+              id: 'tech/golang/pointers',
               label: '- Pointers',
               key: 'golang-pointers',
             },
             {
               type: 'doc',
-              id: 'programming/golang/loops',
+              id: 'tech/golang/loops',
               label: '- Loops',
               key: 'golang-loops',
             },
             {
               type: 'doc',
-              id: 'programming/golang/if-statements',
+              id: 'tech/golang/if-statements',
               label: '- If Statements',
               key: 'golang-if-statements',
             },
             {
               type: 'doc',
-              id: 'programming/golang/logical-operators',
+              id: 'tech/golang/logical-operators',
               label: '- Logical Operators',
               key: 'golang-logical-operators',
             },
             {
               type: 'doc',
-              id: 'programming/golang/functions',
+              id: 'tech/golang/functions',
               label: '- Functions',
               key: 'golang-functions',
             },
             {
               type: 'doc',
-              id: 'programming/golang/package-level-variables',
+              id: 'tech/golang/package-level-variables',
               label: '- Package Level Variables',
               key: 'golang-package-level-variables',
             },
             {
               type: 'doc',
-              id: 'programming/golang/packages',
+              id: 'tech/golang/packages',
               label: '- Packages',
               key: 'golang-packages',
             },
             {
               type: 'doc',
-              id: 'programming/golang/classes',
+              id: 'tech/golang/classes',
               label: '- Classes',
               key: 'golang-classes',
             },
@@ -1022,67 +1022,67 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/day-to-day',
+                  id: 'tech/golang/built-in-utils/day-to-day',
                   label: '- Day-to-Day Recipes',
                   key: 'golang-day-to-day',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/builtins',
+                  id: 'tech/golang/built-in-utils/builtins',
                   label: '- Built-in Functions',
                   key: 'golang-builtins',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/fmt',
+                  id: 'tech/golang/built-in-utils/fmt',
                   label: '- fmt',
                   key: 'golang-fmt',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/strings',
+                  id: 'tech/golang/built-in-utils/strings',
                   label: '- strings',
                   key: 'golang-strings',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/strconv',
+                  id: 'tech/golang/built-in-utils/strconv',
                   label: '- strconv',
                   key: 'golang-strconv',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/errors',
+                  id: 'tech/golang/built-in-utils/errors',
                   label: '- errors',
                   key: 'golang-errors',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/time',
+                  id: 'tech/golang/built-in-utils/time',
                   label: '- time',
                   key: 'golang-time',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/slices-and-maps',
+                  id: 'tech/golang/built-in-utils/slices-and-maps',
                   label: '- slices & maps',
                   key: 'golang-slices-and-maps',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/json',
+                  id: 'tech/golang/built-in-utils/json',
                   label: '- json',
                   key: 'golang-json',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/math',
+                  id: 'tech/golang/built-in-utils/math',
                   label: '- math',
                   key: 'golang-math',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/golang/built-in-utils/os',
+                  id: 'tech/golang/built-in-utils/os',
                   label: '- os',
                   key: 'golang-os',
                 },
@@ -1090,19 +1090,19 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: 'doc',
-              id: 'programming/golang/concurrency',
+              id: 'tech/golang/concurrency',
               label: '- Concurrency',
               key: 'golang-concurrency',
             },
             {
               type: 'doc',
-              id: 'programming/golang/go-test',
+              id: 'tech/golang/go-test',
               label: '- Tests',
               key: 'golang-tests',
             },
             {
               type: 'doc',
-              id: 'programming/golang/watch-server',
+              id: 'tech/golang/watch-server',
               label: '- A Watch Server',
               key: 'golang-watch-server',
             },
@@ -1121,54 +1121,54 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/javascript/call-apply-bind',
+              id: 'tech/javascript/call-apply-bind',
               label: '- Call, Apply & Bind',
             },
             {
               type: 'doc',
-              id: 'programming/javascript/iterator',
+              id: 'tech/javascript/iterator',
               label: '- Iterator',
             },
             {
               type: 'doc',
-              id: 'programming/javascript/getters-and-setters',
+              id: 'tech/javascript/getters-and-setters',
               label: '- Getters & Setters',
             },
             {
               type: 'doc',
-              id: 'programming/javascript/strict-mode',
+              id: 'tech/javascript/strict-mode',
               label: '- Strict Mode',
             },
             {
               type: 'doc',
-              id: 'programming/javascript/prototype',
+              id: 'tech/javascript/prototype',
               label: '- Prototype',
             },
             {
               type: 'doc',
-              id: 'programming/javascript/valueOf',
+              id: 'tech/javascript/valueOf',
               label: '- valueOf',
             },
             {
               type: 'doc',
-              id: 'programming/javascript/finalization-registry',
+              id: 'tech/javascript/finalization-registry',
               label: '- FinalizationRegistry',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/micro-frontends',
+          id: 'tech/micro-frontends',
           label: '- Micro-Frontends',
         },
         {
           type: 'doc',
-          id: 'programming/nest',
+          id: 'tech/nest',
           label: '- NestJS',
         },
         {
           type: 'doc',
-          id: 'programming/node',
+          id: 'tech/node',
           label: '- Node',
         },
         {
@@ -1184,19 +1184,19 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/npm/publish-a-package',
+              id: 'tech/npm/publish-a-package',
               label: '- Publish a package',
             },
             {
               type: 'doc',
-              id: 'programming/npm/link-a-package',
+              id: 'tech/npm/link-a-package',
               label: '- Link a package',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/python-server',
+          id: 'tech/python-server',
           label: '- Python Server',
         },
         {
@@ -1212,7 +1212,7 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/react-native/deploying-to-a-device',
+              id: 'tech/react-native/deploying-to-a-device',
               label: '- Deploying to a Device',
             },
           ],
@@ -1230,34 +1230,34 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/regex/practical-guide',
+              id: 'tech/regex/practical-guide',
               label: '- Practical Guide',
             },
             {
               type: 'doc',
-              id: 'programming/regex/lookaheads-and-lookbehinds',
+              id: 'tech/regex/lookaheads-and-lookbehinds',
               label: '- Lookaheads & Lookbehinds',
             },
             {
               type: 'doc',
-              id: 'programming/regex/backslash-letter-characters',
+              id: 'tech/regex/backslash-letter-characters',
               label: "- Backslash'ed Letter Characters",
             },
             {
               type: 'doc',
-              id: 'programming/regex/special-sign-characters',
+              id: 'tech/regex/special-sign-characters',
               label: '- Special Sign Characters',
             },
             {
               type: 'doc',
-              id: 'programming/regex/capture-groups',
+              id: 'tech/regex/capture-groups',
               label: '- Capture Groups',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/saml',
+          id: 'tech/saml',
           label: '- SAML',
         },
         {
@@ -1274,74 +1274,74 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/socket-io/getting-started',
+              id: 'tech/socket-io/getting-started',
               label: '- Getting Started',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/broadcasting',
+              id: 'tech/socket-io/broadcasting',
               label: '- Broadcasting',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/acknowledgements',
+              id: 'tech/socket-io/acknowledgements',
               label: '- Acknowledgements',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/handle-disconnects',
+              id: 'tech/socket-io/handle-disconnects',
               label: '- Handle Disconnects',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/connection-state-recovery',
+              id: 'tech/socket-io/connection-state-recovery',
               label: '- Connection State Recovery',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/rooms',
+              id: 'tech/socket-io/rooms',
               label: '- Rooms',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/scaling-horizontally',
+              id: 'tech/socket-io/scaling-horizontally',
               label: '- Scaling Horizontally',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/socketio-vs-websockets',
+              id: 'tech/socket-io/socketio-vs-websockets',
               label: '- SocketIO vs WebSockets',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/under-the-hood-engine-io',
+              id: 'tech/socket-io/under-the-hood-engine-io',
               label: '- Under the Hood - Engine.IO',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/under-the-hood-socket-io',
+              id: 'tech/socket-io/under-the-hood-socket-io',
               label: '- Under the Hood - Socket.IO',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/delivery-guarantees',
+              id: 'tech/socket-io/delivery-guarantees',
               label: '- Delivery Guarantees',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/reserved-event-names',
+              id: 'tech/socket-io/reserved-event-names',
               label: '- Reserved Event Names',
             },
             {
               type: 'doc',
-              id: 'programming/socket-io/q-n-a',
+              id: 'tech/socket-io/q-n-a',
               label: '- Q & A',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/software-architecture',
+          id: 'tech/software-architecture',
           label: '- Software Architecture',
         },
         {
@@ -1357,54 +1357,54 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/ssh/what-is-ssh',
+              id: 'tech/ssh/what-is-ssh',
               label: '- What is SSH',
             },
             {
               type: 'doc',
-              id: 'programming/ssh/key-cryptography',
+              id: 'tech/ssh/key-cryptography',
               label: '- Key Cryptography',
             },
             {
               type: 'doc',
-              id: 'programming/ssh/public-key-algorithms',
+              id: 'tech/ssh/public-key-algorithms',
               label: '- Public Key Algorithms',
             },
             {
               type: 'doc',
-              id: 'programming/ssh/generate-a-key-pair',
+              id: 'tech/ssh/generate-a-key-pair',
               label: '- Generate a Key-Pair',
             },
             {
               type: 'doc',
-              id: 'programming/ssh/second-key-pair',
+              id: 'tech/ssh/second-key-pair',
               label: '- A Second Key-Pair',
             },
             {
               type: 'doc',
-              id: 'programming/ssh/ssh-agent',
+              id: 'tech/ssh/ssh-agent',
               label: '- The ssh-agent',
             },
             {
               type: 'doc',
-              id: 'programming/ssh/ssh-between-macs',
+              id: 'tech/ssh/ssh-between-macs',
               label: '- SSH Between Macs',
             },
             {
               type: 'doc',
-              id: 'programming/ssh/server-config',
+              id: 'tech/ssh/server-config',
               label: '- Server Config',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/storybook',
+          id: 'tech/storybook',
           label: '- Storybook',
         },
         {
           type: 'doc',
-          id: 'programming/syntax-highlighting',
+          id: 'tech/syntax-highlighting',
           label: '- Syntax Highlighting',
         },
         {
@@ -1413,57 +1413,57 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/terminal-god/tips-and-tricks',
+              id: 'tech/terminal-god/tips-and-tricks',
               label: '- Tips and Tricks',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/debug-a-running-node-server',
+              id: 'tech/terminal-god/debug-a-running-node-server',
               label: '- Debug Node server',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/find',
+              id: 'tech/terminal-god/find',
               label: '- Find',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/ifconfig',
+              id: 'tech/terminal-god/ifconfig',
               label: '- ifconfig',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/ip',
+              id: 'tech/terminal-god/ip',
               label: '- ip',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/journalctl',
+              id: 'tech/terminal-god/journalctl',
               label: '- JournalCtl',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/linux-install',
+              id: 'tech/terminal-god/linux-install',
               label: '- Linux Install',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/ps',
+              id: 'tech/terminal-god/ps',
               label: '- ps',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/scp',
+              id: 'tech/terminal-god/scp',
               label: '- Scp',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/tar',
+              id: 'tech/terminal-god/tar',
               label: '- Tar',
             },
             {
               type: 'doc',
-              id: 'programming/terminal-god/vim',
+              id: 'tech/terminal-god/vim',
               label: '- Vim',
             },
           ],
@@ -1481,19 +1481,19 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/tests/jest',
+              id: 'tech/tests/jest',
               label: '- Jest',
             },
             {
               type: 'doc',
-              id: 'programming/tests/react-testing-library',
+              id: 'tech/tests/react-testing-library',
               label: '- React Testing Library',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'programming/typescript',
+          id: 'tech/typescript',
           label: '- TypeScript',
         },
         {
@@ -1510,12 +1510,12 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'programming/web/fetch',
+              id: 'tech/web/fetch',
               label: '- Fetch API',
             },
             {
               type: 'doc',
-              id: 'programming/web/history',
+              id: 'tech/web/history',
               label: '- History',
             },
             {
@@ -1531,27 +1531,27 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'programming/web/http/overview',
+                  id: 'tech/web/http/overview',
                   label: '- Http Overview',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/web/http/http-messages',
+                  id: 'tech/web/http/http-messages',
                   label: '- Http Messages',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/web/http/http1-limitations-and-http2',
+                  id: 'tech/web/http/http1-limitations-and-http2',
                   label: '- Http/1 Limitations & Http/2',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/web/http/mime-type',
+                  id: 'tech/web/http/mime-type',
                   label: '- MIME types',
                 },
                 {
                   type: 'doc',
-                  id: 'programming/web/http/cache-control-headers',
+                  id: 'tech/web/http/cache-control-headers',
                   label: '- Cache Control Headers',
                   key: 'cache-control-headers',
                 },
@@ -1559,27 +1559,27 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: 'doc',
-              id: 'programming/web/iframe',
+              id: 'tech/web/iframe',
               label: '- Iframe',
             },
             {
               type: 'doc',
-              id: 'programming/web/inert',
+              id: 'tech/web/inert',
               label: '- Inert',
             },
             {
               type: 'doc',
-              id: 'programming/web/service-worker',
+              id: 'tech/web/service-worker',
               label: '- Service Worker',
             },
             {
               type: 'doc',
-              id: 'programming/web/web-worker',
+              id: 'tech/web/web-worker',
               label: '- Web Worker',
             },
             {
               type: 'doc',
-              id: 'programming/web/window',
+              id: 'tech/web/window',
               label: '- Window',
             },
           ],

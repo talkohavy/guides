@@ -24,7 +24,7 @@ Helm installs **charts** into Kubernetes, creating a new **release** for each in
 helm show values
 ```
 
-Now that you know all the basic concepts, try reading again the ["What is Helm?"](/docs/programming/devops/helm/introduction/#1-what-is-helm) section again.
+Now that you know all the basic concepts, try reading again the ["What is Helm?"](/docs/tech/devops/helm/introduction/#1-what-is-helm) section again.
 
 ---
 

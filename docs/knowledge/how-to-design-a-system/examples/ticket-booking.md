@@ -211,19 +211,19 @@ The seat map is read 500,000 times per second, and changes constantly. Serve it 
 
 🗣️ "That's a **compensating action**: we automatically **refund** the payment and notify the user. To make it rare, I'd extend the hold when the user starts the checkout, and make the hold slightly longer than the payment session's own timeout."
 
-See [Transactional Outbox](../../../programming/devops/kafka/transactional-outbox.md).
+See [Transactional Outbox](../../../tech/devops/kafka/transactional-outbox.md).
 
 ---
 
 ## 7. Wrap up: bottlenecks & failures
 
-| What fails                       | What happens                                                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Payment provider is down**     | **Circuit breaker** opens, checkout fails fast with a clear message. Holds stay valid, users retry. We don't hammer a struggling provider. |
-| **Webhook never arrives**        | A reconciliation job polls the provider for reservations stuck in "payment pending".                          |
-| **Postgres primary dies**        | Automatic failover to a synchronous standby (no committed booking is lost). A few seconds of booking errors, browsing continues from cache. |
-| **Seat map cache is down**       | Reads fall back to replicas, behind the waiting room's admission rate, so the database is protected.          |
-| **Hot event, hot rows**          | All contention is on one event's rows. If one database ever isn't enough, **shard by event ID**: each event lives entirely on one shard, so a booking never crosses shards. |
+| What fails                   | What happens                                                                                                                                                                |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Payment provider is down** | **Circuit breaker** opens, checkout fails fast with a clear message. Holds stay valid, users retry. We don't hammer a struggling provider.                                  |
+| **Webhook never arrives**    | A reconciliation job polls the provider for reservations stuck in "payment pending".                                                                                        |
+| **Postgres primary dies**    | Automatic failover to a synchronous standby (no committed booking is lost). A few seconds of booking errors, browsing continues from cache.                                 |
+| **Seat map cache is down**   | Reads fall back to replicas, behind the waiting room's admission rate, so the database is protected.                                                                        |
+| **Hot event, hot rows**      | All contention is on one event's rows. If one database ever isn't enough, **shard by event ID**: each event lives entirely on one shard, so a booking never crosses shards. |
 
 ---
 

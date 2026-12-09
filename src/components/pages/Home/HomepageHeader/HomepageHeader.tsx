@@ -30,8 +30,8 @@ export default function HomepageHeader() {
             {translate({ id: 'pages.home.mainButton', message: 'Concept Guides' })}
           </Link>
 
-          <Link className='button button--secondary button--lg myButton' to='/docs/programming'>
-            {translate({ id: 'pages.home.mainButton', message: 'Specific Technologies' })}
+          <Link className='button button--secondary button--lg myButton' to='/docs/tech'>
+            {translate({ id: 'pages.home.mainButton', message: 'Tech Guides' })}
           </Link>
         </div>
       </div>

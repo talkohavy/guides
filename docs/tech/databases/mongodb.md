@@ -33,7 +33,7 @@ docker run --name mongo -d \
 ```
 
 :::info
-See how to create a certificate over at the [certificates guide](/docs/programming/certificates#--step-1-create-2-private-keys---1-for-the-ca--1-for-the-server).
+See how to create a certificate over at the [certificates guide](/docs/tech/certificates#--step-1-create-2-private-keys---1-for-the-ca--1-for-the-server).
 :::
 
 You should now have a container running a **MongoDB server** listening on the standard MongoDB port **27017**.

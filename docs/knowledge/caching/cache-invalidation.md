@@ -29,13 +29,13 @@ Real systems use **both**: act on writes for freshness, and keep a TTL as a **sa
 
 **The TTL is the answer to: "how stale is this data allowed to be?"** It's a product question, not a technical one.
 
-| Data                                  | Reasonable TTL       | Why                                                |
-| ------------------------------------- | -------------------- | -------------------------------------------------- |
-| Exchange rates, stock prices (display) | 5-30 seconds        | Changes constantly, small staleness is fine       |
-| Product details, user profile         | 5-60 minutes         | Changes rarely, invalidated on write anyway        |
-| Config, feature flags                 | 30-60 seconds        | Must propagate quickly, but is read everywhere    |
-| Static content with versioned URLs    | 1 year               | The content at that URL never changes             |
-| "Not found" results (negative cache)  | 30-60 seconds        | Short, so a newly created item appears quickly    |
+| Data                                   | Reasonable TTL | Why                                            |
+| -------------------------------------- | -------------- | ---------------------------------------------- |
+| Exchange rates, stock prices (display) | 5-30 seconds   | Changes constantly, small staleness is fine    |
+| Product details, user profile          | 5-60 minutes   | Changes rarely, invalidated on write anyway    |
+| Config, feature flags                  | 30-60 seconds  | Must propagate quickly, but is read everywhere |
+| Static content with versioned URLs     | 1 year         | The content at that URL never changes          |
+| "Not found" results (negative cache)   | 30-60 seconds  | Short, so a newly created item appears quickly |
 
 ### TTL jitter
 
@@ -201,7 +201,7 @@ await cache.del(`user:${userId}`);      // never happens
 The database and the cache are **two systems**, and you can't update both atomically. This is the **dual-write problem**. Options:
 
 - **Retry the delete** (with a queue), and rely on the TTL as the last line of defense
-- **Transactional outbox**: write an "invalidate user:42" event into an outbox table **in the same DB transaction**. A relay processes it and deletes the key, with retries. See [Transactional Outbox](../../programming/devops/kafka/transactional-outbox.md).
+- **Transactional outbox**: write an "invalidate user:42" event into an outbox table **in the same DB transaction**. A relay processes it and deletes the key, with retries. See [Transactional Outbox](../../tech/devops/kafka/transactional-outbox.md).
 - **Change Data Capture (CDC)**: a tool like **Debezium** tails the database's write-ahead log (the WAL in Postgres, the binlog in MySQL) and publishes every committed change. An invalidator service consumes the stream and deletes the matching keys.
 
 ```text
@@ -306,12 +306,12 @@ Rules:
 
 Be precise about this in an interview:
 
-| Guarantee                           | How you get it                                                        |
-| ----------------------------------- | --------------------------------------------------------------------- |
-| **Eventual, bounded by the TTL**    | TTL only. "At most 5 minutes stale."                                  |
-| **Usually fresh, bounded by the TTL** | Delete on write + TTL. The standard setup.                          |
-| **Read-your-writes**                | After a user writes, serve **that user's** reads from the source (or from a write-through cache) for a few seconds. |
-| **Strong consistency**              | Don't cache that read. Or use write-through with versioned compare-and-set and accept the complexity. |
+| Guarantee                             | How you get it                                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Eventual, bounded by the TTL**      | TTL only. "At most 5 minutes stale."                                                                                |
+| **Usually fresh, bounded by the TTL** | Delete on write + TTL. The standard setup.                                                                          |
+| **Read-your-writes**                  | After a user writes, serve **that user's** reads from the source (or from a write-through cache) for a few seconds. |
+| **Strong consistency**                | Don't cache that read. Or use write-through with versioned compare-and-set and accept the complexity.               |
 
 🗣️ "A cache in front of a database gives you **eventual consistency**. I can make it fresh in practice with delete-on-write, and **bound** the worst case with the TTL. Where I need strong consistency, like stock at checkout, I bypass the cache for that read."
 
