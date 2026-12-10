@@ -91,13 +91,19 @@ Real examples:
 
 ## 4. Write-through
 
-Every write goes to the cache **and** the database, **synchronously**, as part of the same operation. The write is only acknowledged after both succeed.
+Every write goes both to the cache **AND** the database, **synchronously**. The DB being the first in line.
+
+Then, there are 3 possible cases:
+
+1. If the DB write fails, the whole write fails.
+2. If both DB write & cache write succeed - Best case scenario.
+3. If only DB write succeeds, and cache write fails, bummer, but still success.
 
 It comes in 2 flavors, depending on **who** does the second write.
 
 ### - A. The cache layer writes to the database (the textbook version)
 
-The app only talks to the cache. The cache layer writes to the database **synchronously**, and only stores the value and acknowledges **if the database write succeeded**. It's the twin of read-through only for write.
+The app only talks to the cache. The cache layer writes to the database, and only stores the value and acknowledges **if the database write succeeded**. It's the twin of read-through only for write.
 
 ```text
 ┌─────┐  1. write  ┌─────────────────┐  2. write to DB  ┌──────────┐
@@ -107,11 +113,9 @@ The app only talks to the cache. The cache layer writes to the database **synchr
    └────────────── └─────────────────┘
 ```
 
-The arrows show the **request path** (app → cache → DB), not the commit order. Inside the cache layer, **the database still commits first**. Examples: Amazon DAX in front of DynamoDB, Hazelcast's `MapStore`, Ehcache's `CacheWriter`.
-
 ### - B. The app writes to both (what you'll usually write yourself)
 
-With a plain Redis or Memcached, the cache can't talk to your database, so the application does both writes: **database first, then cache**.
+The application does both writes: **database first, then cache**.
 
 ```text
 ┌─────┐  1. write   ┌──────────┐
@@ -144,12 +148,24 @@ Look at what happens when the **second** write fails, in each order:
 
 🗣️ "In write-through, the database is still the source of truth, so it commits first. If the cache write fails afterwards, the worst case is a stale entry that the TTL cleans up. Writing the cache first could expose data that never got committed."
 
-| ✅ Pros                                          | ❌ Cons                                                                                                                                   |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| The cache is (almost) always fresh after a write | **Slower writes**: every write pays for 2 systems                                                                                         |
-| Reads right after a write are hits               | Caches data that may never be read (**cache pollution**)                                                                                  |
-| Simple read path                                 | Not atomic: if the cache write fails after the DB write, they diverge                                                                     |
-|                                                  | Concurrent writers can leave the cache with the older value (see [Invalidation](./cache-invalidation.md#4-update-the-cache-or-delete-it)) |
+### What if the DB write succeeds, but the cache write fails?
+
+**You don't roll back the database.** The DB commit **is** the write. The cache is only a copy, and a failed copy doesn't mean a failed write. Rolling back is the wrong move for 3 reasons:
+
+1. **It's often impossible**: once committed, other requests, replicas, and CDC consumers may have already seen the new value. "Rolling back" really means a second, compensating write, and that one can fail too.
+2. **It makes the cache a hard dependency**: a 2-second Redis blip would make **every write in the system fail**. A cache is supposed to be optional, so losing it should make you slower, not broken.
+3. **It doesn't fix anything**: the goal is for the cache to match the database, and you can get there without undoing a perfectly good write.
+
+The TTL is the last line of defense: if every retry fails, the stale entry still expires on its own.
+
+🗣️ "If the database commits but the cache write fails, I don't roll back. The write really happened, and the cache is just a copy. I fall back to deleting the key so the next read reloads it, retry the delete if Redis is down, and keep a TTL as the safety net. Rolling back would turn every cache hiccup into a failed write."
+
+| ✅ Pros                                          | ❌ Cons                                                                                                                                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The cache is (almost) always fresh after a write | **Slower writes**: every write pays for 2 systems                                                                                             |
+| Reads right after a write are hits               | Caches data that may never be read (**cache pollution**)                                                                                      |
+| Simple read path                                 | Not atomic: if the cache write fails after the DB write, they diverge (see [above](#what-if-the-db-write-succeeds-but-the-cache-write-fails)) |
+|                                                  | Concurrent writers can leave the cache with the older value (see [Invalidation](./cache-invalidation.md#4-update-the-cache-or-delete-it))     |
 
 🗣️ "Write-through keeps the cache warm for data that's read right after it's written, like a user's own profile after they edit it. The price is higher write latency, and I'd still keep a TTL as a safety net in case the two ever diverge."
 
