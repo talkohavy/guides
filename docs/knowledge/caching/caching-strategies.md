@@ -79,13 +79,13 @@ Real examples:
 - **Amazon DAX**, a read-through / write-through cache in front of DynamoDB
 - A shared helper in your codebase like `cached(key, ttl, loader)` is effectively read-through
 
-| ✅ Pros                                                            | ❌ Cons                                                 |
-| ------------------------------------------------------------------ | ------------------------------------------------------- |
-| Loading logic in one place, the app code stays clean               | Needs a cache library or provider that supports loaders |
-| The cache can deduplicate concurrent misses (**one load per key**) | Same first-request penalty as cache-aside               |
-| Easy to add stampede protection centrally                          | Less control per call site                              |
+| ✅ Pros                                                                                                   | ❌ Cons                                                 |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Loading logic in one place, the app code stays clean                                                      | Needs a cache library or provider that supports loaders |
+| [Stampede protection](./cache-failure-modes.md#2-cache-stampede-thundering-herd--dogpile) is written once | Same first-request penalty as cache-aside               |
+| Metric gathering logic written once                                                                       | Less control per call site                              |
 
-🗣️ "Cache-aside and read-through have the same data flow. The difference is **who owns the loading logic**: in cache-aside it's the application, in read-through it's the cache layer. I like wrapping cache-aside in a small read-through helper, so every call site gets the same TTL handling and stampede protection for free."
+🗣️ "Cache-aside and read-through have the same data flow. The difference is **who owns the loading logic**: in cache-aside it's the application, in read-through it's the cache layer. **What I like to do, is wrap `cache-aside` in a small `read-through` helper**, so every call site gets the same TTL handling and stampede protection for free."
 
 ---
 
