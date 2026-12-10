@@ -55,7 +55,7 @@ Almost every system design question is a remix of a few **archetypes**. Each arc
 
 Together they touch nearly every building block an interviewer expects: load balancers, caches, CDNs, SQL vs NoSQL, replication, sharding, queues, WebSockets, locking, idempotency, object storage, and background workers.
 
-You already have 3 more classic questions covered in this knowledge base:
+You already have 3 more classic questions covered in these concept guides:
 
 - [How to design a rate limiter?](../how-to-design-a-rate-limiter.md)
 - [How to design a load balancer?](../how-to-design-a-load-balancer.md)

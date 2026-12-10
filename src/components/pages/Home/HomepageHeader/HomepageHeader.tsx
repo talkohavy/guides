@@ -26,7 +26,7 @@ export default function HomepageHeader() {
         </p>
 
         <div className={styles.buttons}>
-          <Link className='button button--secondary button--lg myButton' to='/docs/category/knowledge-base/'>
+          <Link className='button button--secondary button--lg myButton' to='/docs/concepts'>
             {translate({ id: 'pages.home.mainButton', message: 'Concept Guides' })}
           </Link>
 

@@ -22,7 +22,7 @@ WHERE id = 123;
 
 Without WAL, the database might immediately modify the relevant data page on disk.
 
-## 1. How [replication](../../../knowledge/how-to-scale-a-database.md#2-replication) works in Postgres
+## 1. How [replication](../../../concepts/how-to-scale-a-database.md#2-replication) works in Postgres
 
 Every change in Postgres is first written to the **WAL** (Write-Ahead Log), and only then applied to the actual table files. That log is what makes replication possible: **a replica (Postgres calls it a standby) is simply a server that keeps receiving the primary's WAL, and replays it**.
 
@@ -343,7 +343,7 @@ await primary.query('INSERT INTO orders (customer_id, total) VALUES ($1, $2)', [
 const { rows: orders } = await primary.query('SELECT * FROM orders WHERE customer_id = $1', [customerId]);
 ```
 
-The last query is the **read-your-own-writes** problem from the [concept guide](../../../knowledge/how-to-scale-a-database.md#--a-replication-lag). Common strategies:
+The last query is the **read-your-own-writes** problem from the [concept guide](../../../concepts/how-to-scale-a-database.md#--a-replication-lag). Common strategies:
 
 - Read from the primary for a few seconds after a user writes something.
 - Read from the primary for anything that's about "my" data (my orders, my cart), and from replicas for shared data (product catalog).

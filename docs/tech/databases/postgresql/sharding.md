@@ -1,6 +1,6 @@
 # Sharding
 
-This page is the hands-on, Postgres-specific follow-up to [How do you scale a database?](../../../knowledge/how-to-scale-a-database.md#4-sharding). If you're not sure _why_ you'd want sharding, or what a shard key or a hot shard is, start there.
+This page is the hands-on, Postgres-specific follow-up to [How do you scale a database?](../../../concepts/how-to-scale-a-database.md#4-sharding). If you're not sure _why_ you'd want sharding, or what a shard key or a hot shard is, start there.
 
 ## 1. Introduction
 
@@ -122,7 +122,7 @@ async function totalRevenueInMarch() {
 }
 ```
 
-Notice we fetch `sum` and `count` from each shard, and compute the average at the end. Averaging each shard's average would be wrong (see [Fetching data from multiple shards](../../../knowledge/how-to-scale-a-database.md#7-extra-fetching-data-from-multiple-shards) for this, and for joins and transactions across shards).
+Notice we fetch `sum` and `count` from each shard, and compute the average at the end. Averaging each shard's average would be wrong (see [Fetching data from multiple shards](../../../concepts/how-to-scale-a-database.md#7-extra-fetching-data-from-multiple-shards) for this, and for joins and transactions across shards).
 
 ### The operational cost
 
@@ -136,7 +136,7 @@ This is a lot of code to own. That's exactly what Citus does for you.
 
 [Citus](https://github.com/citusdata/citus) is an open-source Postgres extension (maintained by Microsoft). You run a **coordinator** node, which your application connects to like a normal Postgres, and several **worker** nodes, which hold the data. You declare which tables are distributed and by which column. Citus splits them into shards (32 by default), spreads them over the workers, and **routes, fans out, and merges queries for you**.
 
-It's the "routing proxy / coordinator" option from the [concept guide](../../../knowledge/how-to-scale-a-database.md#who-does-the-combining), living inside Postgres.
+It's the "routing proxy / coordinator" option from the [concept guide](../../../concepts/how-to-scale-a-database.md#who-does-the-combining), living inside Postgres.
 
 ### Step 1: Start a cluster with Docker
 
@@ -204,7 +204,7 @@ SELECT create_distributed_table('orders', 'customer_id', colocate_with => 'custo
 SELECT create_reference_table('products');
 ```
 
-These 3 lines are the 3 strategies for joins from the [concept guide](../../../knowledge/how-to-scale-a-database.md#joins-across-shards):
+These 3 lines are the 3 strategies for joins from the [concept guide](../../../concepts/how-to-scale-a-database.md#joins-across-shards):
 
 - **Distributed table**: split into shards by the distribution column (= the shard key).
 - **Co-location**: `orders` is sharded by `customer_id` using the same hash ranges as `customers`. So customer 42 and all of customer 42's orders always end up on the same worker, and joining them never crosses the network.

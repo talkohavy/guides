@@ -113,7 +113,7 @@ const config: Config = {
           sidebarId: 'mySidebar',
           position: 'left',
           label: 'Concept Guides',
-          href: APP_URLS.docs.tech.index,
+          href: APP_URLS.docs.concept.index,
           alt: 'Developer Guides',
           // target: '_blank', // <--- defaults to _self
           // src: 'img/logo.svg',

@@ -2,7 +2,7 @@
 
 ## 1. What is PostGIS?
 
-**PostGIS** is an **extension** for PostgreSQL that turns it into a full [spatial database](../../../knowledge/geospatial/spatial-databases.md). It's open source, has been around since 2001, and is the de facto standard for spatial SQL.
+**PostGIS** is an **extension** for PostgreSQL that turns it into a full [spatial database](../../../concepts/geospatial/spatial-databases.md). It's open source, has been around since 2001, and is the de facto standard for spatial SQL.
 
 The PostGIS extension plugs new capabilities into Postgres: new types, functions, operators, and index support. PostGIS adds:
 
@@ -57,7 +57,7 @@ This is the first real decision you'll make with PostGIS, so it's worth understa
 
 ✅ - **`geography`** treats the world as a **round Earth** (a spheroid). Distances are computed along the curved surface, and **always returned in meters**.
 
-If your app uses [GeoJSON](../../../knowledge/geospatial/geojson.md), then you definitely want to choose **`geography`**. GeoJSON coordinates are always longitude/latitude in WGS 84 (SRID 4326), and that's exactly the kind of data `geography` was built for. You get distances in meters with no conversions in between.
+If your app uses [GeoJSON](../../../concepts/geospatial/geojson.md), then you definitely want to choose **`geography`**. GeoJSON coordinates are always longitude/latitude in WGS 84 (SRID 4326), and that's exactly the kind of data `geography` was built for. You get distances in meters with no conversions in between.
 
 Here's why it matters. Let's measure the distance between Dizengoff Square and the Azrieli Center in Tel Aviv, using SRID 4326 (degrees):
 
@@ -127,7 +127,7 @@ Look at the data:
 SELECT name, location FROM places;
 ```
 
-You should see location results shows as unreadable hex (EWKB, see [WKT & WKB](../../../knowledge/geospatial/wkt-and-wkb.md)).
+You should see location results shows as unreadable hex (EWKB, see [WKT & WKB](../../../concepts/geospatial/wkt-and-wkb.md)).
 
 ```sql
 SELECT name, ST_AsText(location) FROM places;
@@ -219,7 +219,7 @@ Now check out the `ON` part of the `JOIN`. Notice how we didn't match based on 2
 
 ## 6. Hands-on: GeoJSON in and out
 
-The frontend speaks [GeoJSON](../../../knowledge/geospatial/geojson.md). The database speaks **WKB**. **4326 is the same WGS 84 that GeoJSON already uses**, so a feature can go in and come out without a reprojection.
+The frontend speaks [GeoJSON](../../../concepts/geospatial/geojson.md). The database speaks **WKB**. **4326 is the same WGS 84 that GeoJSON already uses**, so a feature can go in and come out without a reprojection.
 
 On the way in, the frontend sends a full Feature:
 

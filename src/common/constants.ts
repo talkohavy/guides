@@ -1,6 +1,7 @@
 export const APP_URLS = {
   docs: {
     tech: { index: '/docs/tech' },
+    concept: { index: '/docs/concepts' },
   },
   blogs: '/blog',
   gitRepositoryURL: 'https://github.com/talkohavy/guides/',

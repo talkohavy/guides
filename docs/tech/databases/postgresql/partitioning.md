@@ -1,6 +1,6 @@
 # Partitioning
 
-This page is the hands-on, Postgres-specific follow-up to [How do you scale a database?](../../../knowledge/how-to-scale-a-database.md#3-partitioning). If you're not sure _why_ you'd want partitioning, start there.
+This page is the hands-on, Postgres-specific follow-up to [How do you scale a database?](../../../concepts/how-to-scale-a-database.md#3-partitioning). If you're not sure _why_ you'd want partitioning, start there.
 
 ## 1. Introduction
 
@@ -142,7 +142,7 @@ WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01';
          Filter: ((created_at >= '2026-03-01 ...') AND (created_at < '2026-04-01 ...'))
 ```
 
-**Only `orders_2026_03` is scanned**. The other partitions were pruned. That's the finance team's "all orders from March" query from the [concept guide](../../../knowledge/how-to-scale-a-database.md#3-partitioning).
+**Only `orders_2026_03` is scanned**. The other partitions were pruned. That's the finance team's "all orders from March" query from the [concept guide](../../../concepts/how-to-scale-a-database.md#3-partitioning).
 
 Now filter on something that's _not_ the partition key:
 

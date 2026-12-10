@@ -27,18 +27,18 @@ const sidebars: SidebarsConfig = {
         type: 'generated-index',
         title: 'Concept Guides',
         description: 'Things to remember',
-        slug: '/category/knowledge-base',
-        keywords: ['knowledge'],
+        slug: '/concepts',
+        keywords: ['concepts'],
         image: '/img/undraw_docusaurus_react.svg',
       },
       items: [
         // {
         //   type: 'doc',
-        //   id: 'knowledge/my-background',
+        //   id: 'concepts/my-background',
         // },
         {
           type: 'doc',
-          id: 'knowledge/bloom-filter',
+          id: 'concepts/bloom-filter',
           label: '- Bloom Filter',
         },
         {
@@ -47,43 +47,43 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'knowledge/caching/introduction',
+              id: 'concepts/caching/introduction',
               label: '- Introduction',
               key: 'caching-introduction',
             },
             {
               type: 'doc',
-              id: 'knowledge/caching/caching-strategies',
+              id: 'concepts/caching/caching-strategies',
               label: '- Caching Strategies',
             },
             {
               type: 'doc',
-              id: 'knowledge/caching/eviction-policies',
+              id: 'concepts/caching/eviction-policies',
               label: '- Eviction Policies',
             },
             {
               type: 'doc',
-              id: 'knowledge/caching/cache-invalidation',
+              id: 'concepts/caching/cache-invalidation',
               label: '- Invalidation & Consistency',
             },
             {
               type: 'doc',
-              id: 'knowledge/caching/cache-failure-modes',
+              id: 'concepts/caching/cache-failure-modes',
               label: '- Failure Modes',
             },
             {
               type: 'doc',
-              id: 'knowledge/caching/distributed-caching',
+              id: 'concepts/caching/distributed-caching',
               label: '- Distributed Caching',
             },
             {
               type: 'doc',
-              id: 'knowledge/caching/http-caching',
+              id: 'concepts/caching/http-caching',
               label: '- HTTP Caching',
             },
             {
               type: 'doc',
-              id: 'knowledge/caching/cheat-sheet',
+              id: 'concepts/caching/cheat-sheet',
               label: '- Cheat Sheet',
               key: 'caching-cheat-sheet',
             },
@@ -96,17 +96,17 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'doc',
-          id: 'knowledge/csrf-attack',
+          id: 'concepts/csrf-attack',
           label: '- CSRF Attack',
         },
         {
           type: 'doc',
-          id: 'knowledge/dependency-injection',
+          id: 'concepts/dependency-injection',
           label: '- Dependency Injection',
         },
         {
           type: 'doc',
-          id: 'knowledge/design-patterns',
+          id: 'concepts/design-patterns',
           label: '- Design Patterns',
         },
         {
@@ -115,54 +115,54 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'knowledge/geospatial/simple-features',
+              id: 'concepts/geospatial/simple-features',
               label: '- Simple Features',
             },
             {
               type: 'doc',
-              id: 'knowledge/geospatial/geometry-types',
+              id: 'concepts/geospatial/geometry-types',
               label: '- Geometry Types',
             },
             {
               type: 'doc',
-              id: 'knowledge/geospatial/coordinate-systems',
+              id: 'concepts/geospatial/coordinate-systems',
               label: '- Coordinate Systems & SRID',
             },
             {
               type: 'doc',
-              id: 'knowledge/geospatial/spatial-databases',
+              id: 'concepts/geospatial/spatial-databases',
               label: '- Spatial Databases',
             },
             {
               type: 'doc',
-              id: 'knowledge/geospatial/wkt-and-wkb',
+              id: 'concepts/geospatial/wkt-and-wkb',
               label: '- WKT & WKB',
             },
             {
               type: 'doc',
-              id: 'knowledge/geospatial/r-trees',
+              id: 'concepts/geospatial/r-trees',
               label: '- R-Trees',
             },
             {
               type: 'doc',
-              id: 'knowledge/geospatial/geojson',
+              id: 'concepts/geospatial/geojson',
               label: '- GeoJSON',
             },
             {
               type: 'doc',
-              id: 'knowledge/geospatial/ogc-api-features',
+              id: 'concepts/geospatial/ogc-api-features',
               label: '- OGC API - Features',
             },
           ],
         },
         {
           type: 'doc',
-          id: 'knowledge/how-to-design-a-load-balancer',
+          id: 'concepts/how-to-design-a-load-balancer',
           label: '- How to design a load balancer?',
         },
         {
           type: 'doc',
-          id: 'knowledge/how-to-design-a-rate-limiter',
+          id: 'concepts/how-to-design-a-rate-limiter',
           label: '- How to design a rate limiter?',
         },
         {
@@ -171,22 +171,22 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'doc',
-              id: 'knowledge/how-to-design-a-system/start-here',
+              id: 'concepts/how-to-design-a-system/start-here',
               label: '- Start Here',
             },
             {
               type: 'doc',
-              id: 'knowledge/how-to-design-a-system/the-framework',
+              id: 'concepts/how-to-design-a-system/the-framework',
               label: '- The Framework',
             },
             {
               type: 'doc',
-              id: 'knowledge/how-to-design-a-system/the-vocabulary',
+              id: 'concepts/how-to-design-a-system/the-vocabulary',
               label: '- The Vocabulary',
             },
             {
               type: 'doc',
-              id: 'knowledge/how-to-design-a-system/back-of-the-envelope',
+              id: 'concepts/how-to-design-a-system/back-of-the-envelope',
               label: '- Back-of-the-Envelope Math',
             },
             {
@@ -195,27 +195,27 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: 'knowledge/how-to-design-a-system/examples/url-shortener',
+                  id: 'concepts/how-to-design-a-system/examples/url-shortener',
                   label: '- URL Shortener',
                 },
                 {
                   type: 'doc',
-                  id: 'knowledge/how-to-design-a-system/examples/news-feed',
+                  id: 'concepts/how-to-design-a-system/examples/news-feed',
                   label: '- News Feed',
                 },
                 {
                   type: 'doc',
-                  id: 'knowledge/how-to-design-a-system/examples/chat-app',
+                  id: 'concepts/how-to-design-a-system/examples/chat-app',
                   label: '- Chat App',
                 },
                 {
                   type: 'doc',
-                  id: 'knowledge/how-to-design-a-system/examples/ticket-booking',
+                  id: 'concepts/how-to-design-a-system/examples/ticket-booking',
                   label: '- Ticket Booking',
                 },
                 {
                   type: 'doc',
-                  id: 'knowledge/how-to-design-a-system/examples/video-platform',
+                  id: 'concepts/how-to-design-a-system/examples/video-platform',
                   label: '- Video Platform',
                 },
               ],
@@ -224,47 +224,47 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'doc',
-          id: 'knowledge/how-to-scale-a-database',
+          id: 'concepts/how-to-scale-a-database',
           label: '- How to scale a database?',
         },
         {
           type: 'doc',
-          id: 'knowledge/how-to-use-a-refresh-token',
+          id: 'concepts/how-to-use-a-refresh-token',
           label: '- How to use a refresh token?',
         },
         {
           type: 'doc',
-          id: 'knowledge/http-1-http-2-http-3',
+          id: 'concepts/http-1-http-2-http-3',
           label: '- HTTP 1, HTTP 2, HTTP 3',
         },
         {
           type: 'doc',
-          id: 'knowledge/jwt',
+          id: 'concepts/jwt',
           label: '- JWT',
         },
         {
           type: 'doc',
-          id: 'knowledge/long-polling',
+          id: 'concepts/long-polling',
           label: '- Long-Polling',
         },
         {
           type: 'doc',
-          id: 'knowledge/oauth2',
+          id: 'concepts/oauth2',
           label: '- OAuth2',
         },
         {
           type: 'doc',
-          id: 'knowledge/offset-and-cursor-based-pagination',
+          id: 'concepts/offset-and-cursor-based-pagination',
           label: '- Offset and Cursor Pagination',
         },
         {
           type: 'doc',
-          id: 'knowledge/post-vs-get-login',
+          id: 'concepts/post-vs-get-login',
           label: '- Post vs Get Login',
         },
         {
           type: 'doc',
-          id: 'knowledge/solid',
+          id: 'concepts/solid',
           label: '- SOLID Principles',
         },
       ],
