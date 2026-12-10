@@ -9,7 +9,7 @@
 
 ## 1. The strategies in one line
 
-There are 6 named patterns. They split into **3 read strategies** and **3 write strategies**, and in real systems you combine one of each.
+There are 6 named patterns, and they're all **server-side** strategies: they describe how a backend cache (like Redis) sits in front of a database. They split into **3 read strategies** and **3 write strategies**, and in real systems you combine one of each.
 
 | Pattern           | Type  | One line                                                                          |
 | ----------------- | ----- | --------------------------------------------------------------------------------- |
