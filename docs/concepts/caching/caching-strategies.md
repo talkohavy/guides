@@ -103,14 +103,14 @@ It comes in 2 flavors, depending on **who** does the second write.
 
 ### - A. The cache layer writes to the database (the textbook version)
 
-The app only talks to the cache. The cache layer writes to the database, and only stores the value and acknowledges **if the database write succeeded**. It's the twin of read-through only for write.
+The app only talks to the cache. The cache layer writes to the database, and stores the value **only if the database write succeeded**. It's the twin brother of `read-through`, only for write.
 
 ```text
-┌─────┐  1. write  ┌─────────────────┐  2. write to DB  ┌──────────┐
-│ App │ ─────────► │ Cache layer     │ ───────────────► │ Database │
-└─────┘            │                 │ ◄─────────────── └──────────┘
-   ▲               │ 4. ack          │  3. DB OK → store in memory
-   └────────────── └─────────────────┘
+┌─────┐  1. write                       2. write to DB
+│ App │ ─────────► ┌─────────────────┐ ───────────────► ┌──────────┐
+└─────┘            │   Cache layer   │                  │ Database │
+   ▲     4. ack    └─────────────────┘ ◄─────────────── └──────────┘
+   └───────────────┘                    3. DB OK → store in memory
 ```
 
 ### - B. The app writes to both (what you'll usually write yourself)
@@ -118,13 +118,13 @@ The app only talks to the cache. The cache layer writes to the database, and onl
 The application does both writes: **database first, then cache**.
 
 ```text
-┌─────┐  1. write   ┌──────────┐
-│ App │ ──────────► │ Database │
-│     │ ◄────────── └──────────┘
-│     │  2. DB OK → write the new value
-│     │ ──────────► ┌───────┐
-└─────┘             │ Cache │
-                    └───────┘
+          1. write       ┌──────────┐
+┌───────┐ ─────────────► │ Database │
+│       │ ◄───────────── └──────────┘
+│  App  │
+│       │ 2. DB OK → write ┌───────┐
+└───────┘ ───────────────► │ Cache │
+            the new value  └───────┘
 ```
 
 ```js
