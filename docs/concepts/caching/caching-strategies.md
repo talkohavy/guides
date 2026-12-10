@@ -99,43 +99,12 @@ Then, there are 3 possible cases:
 2. If both DB write & cache write succeed - Best case scenario.
 3. If only DB write succeeds, and cache write fails, bummer, but still success.
 
-It comes in 2 flavors, depending on **who** does the second write.
+It comes in 2 flavors, **depending on who does the write to DB**:
 
-### - A. The cache layer writes to the database (the textbook version)
+1. **The cache layer writes to the database** (the textbook version). The app only talks to the cache. The cache layer writes to the database, and stores the value **only if the database write succeeded**. It's the twin brother of `read-through`, only for write.
+2. **The app writes to the both**. This is what you normally see, a self-implementation in the application.
 
-The app only talks to the cache. The cache layer writes to the database, and stores the value **only if the database write succeeded**. It's the twin brother of `read-through`, only for write.
-
-```text
-┌─────┐  1. write                       2. write to DB
-│ App │ ─────────► ┌─────────────────┐ ───────────────► ┌──────────┐
-└─────┘            │   Cache layer   │                  │ Database │
-   ▲     4. ack    └─────────────────┘ ◄─────────────── └──────────┘
-   └───────────────┘                    3. DB OK → store in memory
-```
-
-### - B. The app writes to both (what you'll usually write yourself)
-
-The application does both writes: **database first, then cache**.
-
-```text
-          1. write       ┌──────────┐
-┌───────┐ ─────────────► │ Database │
-│       │ ◄───────────── └──────────┘
-│  App  │
-│       │ 2. DB OK → write ┌───────┐
-└───────┘ ───────────────► │ Cache │
-            the new value  └───────┘
-```
-
-```js
-async function updateUser(userId, changes) {
-  const user = await db.users.update(userId, changes); // 1. source of truth first
-  await cache.set(`user:${userId}`, JSON.stringify(user), 'EX', 3600); // 2. then the copy
-  return user;
-}
-```
-
-### Why the database always commits first
+### A. Why the database always commits first?
 
 Look at what happens when the **second** write fails, in each order:
 
@@ -148,9 +117,9 @@ Look at what happens when the **second** write fails, in each order:
 
 🗣️ "In write-through, the database is still the source of truth, so it commits first. If the cache write fails afterwards, the worst case is a stale entry that the TTL cleans up. Writing the cache first could expose data that never got committed."
 
-### What if the DB write succeeds, but the cache write fails?
+### B. What if the DB write succeeds, but the cache write fails?
 
-**You don't roll back the database.** The DB commit **is** the write. The cache is only a copy, and a failed copy doesn't mean a failed write. Rolling back is the wrong move for 3 reasons:
+**You don't roll back the database!** The DB commit **is** the write. The cache is only a copy, and a failed copy doesn't mean a failed write. Rolling back is the wrong move for 3 reasons:
 
 1. **It's often impossible**: once committed, other requests, replicas, and CDC consumers may have already seen the new value. "Rolling back" really means a second, compensating write, and that one can fail too.
 2. **It makes the cache a hard dependency**: a 2-second Redis blip would make **every write in the system fail**. A cache is supposed to be optional, so losing it should make you slower, not broken.
@@ -158,7 +127,7 @@ Look at what happens when the **second** write fails, in each order:
 
 The TTL is the last line of defense: if every retry fails, the stale entry still expires on its own.
 
-🗣️ "If the database commits but the cache write fails, I don't roll back. The write really happened, and the cache is just a copy. I fall back to deleting the key so the next read reloads it, retry the delete if Redis is down, and keep a TTL as the safety net. Rolling back would turn every cache hiccup into a failed write."
+🗣️ "If the database commits but the cache write fails, I don't roll back. The write really happened, and the cache is just a copy. I fall back to deleting the key so the next read reloads it. If the cache is unreachable, then the last line of defense is the TTL. Rolling back would turn every cache hiccup into a failed write."
 
 | ✅ Pros                                          | ❌ Cons                                                                                                                                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -175,7 +144,7 @@ The TTL is the last line of defense: if every retry fails, the stale entry still
 
 ## 5. Write-behind (write-back)
 
-Write to the cache **only**, acknowledge immediately, and flush to the database **later**, asynchronously, often in batches.
+Write to the cache **only**, acknowledge immediately. Later, flush to the database, asynchronously, often in batches.
 
 ```text
 ┌─────┐  write  ┌───────┐        later, in batches        ┌──────────┐
@@ -184,7 +153,10 @@ Write to the cache **only**, acknowledge immediately, and flush to the database 
         ack (immediately)
 ```
 
-Example: view counters. A viral video gets 10,000 views per second.
+A good example is a **view counter for a video**. A viral video gets 10,000 views per second. So 10,000 updates per second to one row became **one update every 10 seconds**. That's called **write coalescing**. The database ends up doing far less work, in 2 different ways:
+
+- **Coalescing** (same key): 100,000 increments to one counter become a single `UPDATE`. Fewer writes in total.
+- **Batching** (different keys): the dirty keys that are left can be flushed together, in **one multi-row statement, instead of one round trip per update**. Fewer round trips, fewer transactions, fewer disk flushes.
 
 ```js
 // on every view: a super cheap in-memory increment
@@ -199,18 +171,11 @@ async function flushViews() {
 }
 ```
 
-10,000 updates per second to one row became **one update every 10 seconds**. That's called **write coalescing**.
-
-The database ends up doing far less work, in 2 different ways:
-
-- **Coalescing** (same key): 100,000 increments to one counter become a single `UPDATE`. Fewer writes in total.
-- **Batching** (different keys): the dirty keys that are left can be flushed together, in one multi-row statement or one transaction, instead of one round trip and one commit each. Fewer round trips, fewer transactions, fewer disk flushes.
-
 | ✅ Pros                                                                    | ❌ Cons                                                                 |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | **Extremely fast writes** (memory speed)                                   | **Data loss**: if the cache dies before flushing, those writes are gone |
 | **Much less database workload**: writes are coalesced per key, and batched | **The database lags behind**: other systems reading it see stale data   |
-| **Absorbs write spikes**: the DB sees a steady flush rate, not the peak    | **More moving parts**: flush jobs, retries, ordering                    |
+| **Absorbs write spikes**: the DB sees a steady flush rate, not the peak    | **More moving parts**: flush jobs, scheduler, retries                   |
 
 🗣️ "For counters like views and likes I'd use **write-behind**: increment in Redis and flush to the database every few seconds. It coalesces thousands of writes into one, and losing a few seconds of view counts on a crash is an acceptable trade-off. I would **never** use it for orders or payments."
 
@@ -220,22 +185,17 @@ The database ends up doing far less work, in 2 different ways:
 
 ## 6. Write-around
 
-Writes go **straight to the database**, bypassing the cache. The cache is only filled on reads (usually by cache-aside).
+**Write straight to the database**. Cache stays untouched, or - invalidation - you delete the key. Either way, the cache is only filled on reads (usually by `cache-aside`).
 
-```text
-writes:  App ──────────────────────────► Database        (cache untouched, or the key deleted)
-reads:   App ──► Cache ── miss ──► Database ──► fill cache
-```
-
-There are two flavors:
+There are 2 flavors, **to do, or not do invalidation**:
 
 1. **Pure write-around**: don't touch the cache at all, and rely on the TTL. Simple, but readers see stale data until the entry expires.
-2. **Write-around + invalidate**: write to the DB, then **delete** the cache key. This is what most people mean by "cache-aside" in practice, and it's the code from section 2.
+2. **Write-around + invalidate**: write to the DB, then **delete** the cache key.
 
-| ✅ Pros                                                | ❌ Cons                                                        |
-| ------------------------------------------------------ | -------------------------------------------------------------- |
-| **No cache pollution**: never read? never enters cache | **100% miss**: A read right after a write is a miss            |
-| Writes are as fast as the database alone               | **Shows stale**: Without invalidation, stale until TTL expires |
+| ✅ Pros                                                       | ❌ Cons                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **No cache pollution**: never read? never enters cache.       | **With invalidation, 100% miss on next read**: A read right after a write is a miss. |
+| Simple. The speed of the write is that of the database alone. | **Without invalidation, shows stale**: , stale until TTL expires.                    |
 
 **When to use**: data that's written a lot but rarely read right away. Logs, bulk imports, chat messages. All three examples rely on one idea. **Write-around fits when putting freshly written data into the cache would be wasteful**, because most of it won't be read soon, or won't be read by key at all. Cache memory is limited. Every entry you add pushes something else out. If you write data nobody reads, you pay for a cache write and you evict hot data that was serving real reads. That's cache pollution. Write-around avoids it: write only to the database, and let cache-aside cache the few items that actually get read.
 
@@ -272,7 +232,7 @@ TTL = 60s, refresh threshold = 80%
 
 Ways to do it:
 
-- **On read**: if the entry is past 80% of its TTL, return it and trigger an async reload (Caffeine's `refreshAfterWrite` does exactly this).
+- **On read**: if the entry is past 80% of its TTL, return it and trigger an async reload.
 - **On a schedule**: a job reloads a known list of hot keys every N seconds (the homepage, top 100 products).
 - **Probabilistic early expiration**: each read has a small, growing chance to refresh the value as expiry gets closer. See [Failure Modes](./cache-failure-modes.md#2-cache-stampede-thundering-herd--dogpile).
 
@@ -283,37 +243,10 @@ Ways to do it:
 
 🗣️ "For the homepage feed, I'd add **refresh-ahead**: when the entry is close to expiring, a background job rebuilds it while users keep getting the current value. Users never hit a cold miss on the hottest key we have."
 
----
-
-## 8. Side by side
-
-| Pattern           | Read latency                 | Write latency     | Freshness                     | Risk                               | Typical use                      |
-| ----------------- | ---------------------------- | ----------------- | ----------------------------- | ---------------------------------- | -------------------------------- |
-| **Cache-aside**   | Fast on hit, slow on miss    | DB only           | Stale until invalidated / TTL | Stampede on hot keys               | The default for read-heavy data  |
-| **Read-through**  | Same as cache-aside          | -                 | Same as cache-aside           | Depends on the provider            | Same, with cleaner code          |
-| **Write-through** | Fast (warm after writes)     | Slower (2 writes) | Fresh after writes            | Cache pollution, 2-system failures | Read-after-write data            |
-| **Write-behind**  | Fast                         | **Fastest**       | DB lags behind                | **Data loss on crash**             | Counters, analytics              |
-| **Write-around**  | Miss after a write           | DB only           | Stale without invalidation    | Read-after-write misses            | Write-heavy, rarely re-read data |
-| **Refresh-ahead** | **Always fast** for hot keys | -                 | Fresh for hot keys            | Wasted refreshes                   | Homepages, top-N lists           |
-
----
-
-## 9. Choosing, in one breath
+## 8. Choosing, in one breath
 
 - 👉 **Read-heavy, has a clear key** → **cache-aside** (+ delete on write)
 - 👉 **Read right after write, must look fresh** → **write-through**
 - 👉 **Massive writes, can lose a little** → **write-behind**
 - 👉 **Written a lot, rarely read** → **write-around**
 - 👉 **A few super-hot keys** → add **refresh-ahead** on top
-
----
-
-## Minimal mental model (keep this)
-
-> **Read strategies** decide who fills the cache: the **app** (cache-aside), the **cache** (read-through), or a **background refresh** (refresh-ahead).
->
-> **Write strategies** decide what happens on a write: update both now (**write-through**), update the cache now and the DB later (**write-behind**), or skip the cache (**write-around**).
->
-> The real-world default is **cache-aside + delete on write + a TTL as a safety net**.
->
-> Write-behind is the fastest and the only one that can **lose data**. Use it for counters, never for money.
