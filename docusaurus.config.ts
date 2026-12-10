@@ -19,7 +19,7 @@ const config: Config = {
     defaultLocale: 'en',
     locales: ['en', 'he'],
     localeConfigs: {
-      en: { htmlLang: 'en-US' }, // <--- use en-US or en-GB
+      en: { direction: 'ltr' }, // <--- use en-US or en-GB
       he: { direction: 'rtl' },
     },
   },
