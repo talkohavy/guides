@@ -6,16 +6,11 @@
 
 ## 1. Expiration vs eviction
 
-These two get mixed up all the time, and an interviewer will notice:
-
-- **Expiration** is about **time**. An entry has a TTL, and when it's over, the entry is gone. It happens even if the cache is half empty. **You** decide it, per key.
-- **Eviction** is about **space**. The cache is full and needs room for a new entry, so it removes an existing one, even if that entry hasn't expired. **The policy** decides it.
-
-🗣️ "TTL bounds **staleness**, eviction bounds **memory**. I set TTLs based on how stale the data is allowed to be, and size the cache so evictions stay low."
+🗣️ "**Expiration** is about **time**. **Eviction** is about **space**. TTL bounds **staleness**, eviction bounds **memory**. I set TTLs based on how stale the data is allowed to be, and size the cache so evictions stay low."
 
 ### How expiration actually happens
 
-Caches don't run a timer per key. Redis, for example, combines two approaches:
+**Caches don't run a timer per key**. Redis, for example, combines two approaches:
 
 - **Lazy (passive) expiration**: when you read a key, check if it's expired. If yes, delete it and return a miss.
 - **Active expiration**: a background task samples a few keys with a TTL every so often, and deletes the expired ones. This cleans up keys nobody reads anymore.
@@ -27,16 +22,6 @@ Caches don't run a timer per key. Redis, for example, combines two approaches:
 ### - A. LRU: Least Recently Used
 
 Evict the entry that **hasn't been accessed for the longest time**.
-
-```text
-capacity: 3              most recent ◄──────────► least recent
-
-get A          [A]
-get B          [B, A]
-get C          [C, B, A]
-get A          [A, C, B]         ← A moves to the front
-get D          [D, A, C]         ← full: B was least recently used, evicted
-```
 
 **How it's built**: a hash map (for O(1) lookup) + a doubly linked list (for O(1) "move to front" and "remove from back"). This is a classic coding interview question too.
 
@@ -72,9 +57,9 @@ Among keys that have a TTL, evict the one **closest to expiring**. It was going 
 
 ### - F. Modern hybrids: ARC, 2Q, W-TinyLFU
 
-Production caches often combine recency and frequency to get the best of both:
+Production grade caches often **combine recency and frequency** to get the best of both:
 
-- **2Q / segmented LRU**: new entries go to a "probation" area. Only entries accessed **again** are promoted to the "protected" area. A one-time scan only churns the probation area. (Memcached uses a segmented LRU.)
+- **Segmented LRU (2Q)**: new entries go to a "probation" area. Only entries accessed **again** are promoted to the "protected" area. A one-time scan only churns the probation area. (Memcached uses a segmented LRU.)
 - **ARC** (Adaptive Replacement Cache): balances a recency list and a frequency list, and adapts the split to the workload.
 - **W-TinyLFU**: a small LRU "window" for newcomers, then a frequency check with a compact counting sketch to decide if a newcomer deserves to replace an existing entry. Used by **Caffeine** (Java), and known for excellent hit ratios.
 
@@ -84,14 +69,14 @@ Production caches often combine recency and frequency to get the best of both:
 
 ## 3. Comparison
 
-| Policy        | Evicts                         | Good at                          | Weakness                                   |
-| ------------- | ------------------------------ | -------------------------------- | ------------------------------------------ |
-| **LRU**       | Least recently accessed        | General workloads, recency       | One-time scans flush the cache             |
-| **LFU**       | Least frequently accessed      | Stable popularity, resisting scans | Old popularity lingers (needs decay)     |
-| **FIFO**      | Oldest inserted                | Simplicity                       | Ignores usage completely                   |
-| **Random**    | Anything                       | Zero overhead                    | Can evict hot keys                         |
-| **TTL**       | Closest to expiry              | Short-lived data                 | Only works with TTLs set                   |
-| **W-TinyLFU / ARC** | Combines recency + frequency | Near-optimal hit ratio       | More complex (but someone already built it) |
+| Policy              | Evicts                       | Good at                            | Weakness                                    |
+| ------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------- |
+| **LRU**             | Least recently accessed      | General workloads, recency         | One-time scans flush the cache              |
+| **LFU**             | Least frequently accessed    | Stable popularity, resisting scans | Old popularity lingers (needs decay)        |
+| **FIFO**            | Oldest inserted              | Simplicity                         | Ignores usage completely                    |
+| **Random**          | Anything                     | Zero overhead                      | Can evict hot keys                          |
+| **TTL**             | Closest to expiry            | Short-lived data                   | Only works with TTLs set                    |
+| **W-TinyLFU / ARC** | Combines recency + frequency | Near-optimal hit ratio             | More complex (but someone already built it) |
 
 ---
 
@@ -101,16 +86,16 @@ Production caches often combine recency and frequency to get the best of both:
 
 Redis only evicts when it hits `maxmemory`. You choose **what** it can evict and **how**:
 
-| Policy                  | Meaning                                                           |
-| ----------------------- | ----------------------------------------------------------------- |
-| `noeviction`            | Don't evict, **return errors on writes** when full. The default.  |
-| `allkeys-lru`           | LRU over all keys                                                 |
-| `allkeys-lfu`           | LFU over all keys (with decay)                                    |
-| `allkeys-random`        | Random over all keys                                              |
-| `volatile-lru`          | LRU, but only among keys **with a TTL**                           |
-| `volatile-lfu`          | LFU, only among keys with a TTL                                   |
-| `volatile-random`       | Random, only among keys with a TTL                                |
-| `volatile-ttl`          | Keys with a TTL, shortest remaining TTL first                     |
+| Policy            | Meaning                                                          |
+| ----------------- | ---------------------------------------------------------------- |
+| `noeviction`      | Don't evict, **return errors on writes** when full. The default. |
+| `allkeys-lru`     | LRU over all keys                                                |
+| `allkeys-lfu`     | LFU over all keys (with decay)                                   |
+| `allkeys-random`  | Random over all keys                                             |
+| `volatile-lru`    | LRU, but only among keys **with a TTL**                          |
+| `volatile-lfu`    | LFU, only among keys with a TTL                                  |
+| `volatile-random` | Random, only among keys with a TTL                               |
+| `volatile-ttl`    | Keys with a TTL, shortest remaining TTL first                    |
 
 Two details worth knowing:
 
