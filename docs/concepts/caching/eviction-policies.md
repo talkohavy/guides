@@ -59,9 +59,40 @@ Among keys that have a TTL, evict the one **closest to expiring**. It was going 
 
 Production grade caches often **combine recency and frequency** to get the best of both:
 
-- **Segmented LRU (2Q)**: new entries go to a "probation" area. Only entries accessed **again** are promoted to the "protected" area. A one-time scan only churns the probation area. (Memcached uses a segmented LRU.)
-- **ARC** (Adaptive Replacement Cache): balances a recency list and a frequency list, and adapts the split to the workload.
+- **Segmented LRU (SLRU)**: the cache is split into a "probation" area and a "protected" area. A key has to be read **twice** to get into the protected area, so a one-time scan can't push out your hot data. Explained step by step below. (**2Q** is a close cousin built on the same idea, and Memcached uses a segmented LRU too.)
+- **Adaptive Replacement Cache (ARC)**: balances a recency list and a frequency list, and adapts the split to the workload.
 - **W-TinyLFU**: a small LRU "window" for newcomers, then a frequency check with a compact counting sketch to decide if a newcomer deserves to replace an existing entry. Used by **Caffeine** (Java), and known for excellent hit ratios.
+
+#### Segmented LRU, step by step
+
+Plain LRU has one list, and **a single read is enough to put a key at the front**. That's exactly why a scan hurts: 1 million keys read once each all look "recently used", and together they push everything else out.
+
+Segmented LRU fixes this by splitting the cache into **2 LRU lists**:
+
+- **Probation** (small, e.g. 20% of the space): where every new key starts. "You're in, but you haven't proven anything yet."
+- **Protected** (large, e.g. 80%): only for keys that **were read again** while on probation.
+
+The rules:
+
+1. **Miss**: the new key goes to the front of **probation**.
+2. **Hit in probation**: this is the key's 2nd read, so it's **promoted** to the front of **protected**.
+3. **Hit in protected**: move it to the front of protected (normal LRU).
+4. **Protected is full**: its least recently used key **isn't evicted**. It's **demoted** to the front of probation, and gets a second chance: if it's read again soon, it's promoted back.
+5. **Probation is full**: its last key is **evicted** from the cache. **Evictions only ever happen here.**
+
+```text
+            miss                      2nd read
+new key ──────────► ┌───────────┐ ─────────────► ┌───────────┐ ◄─┐ hit: move to front
+                    │ Probation │                │ Protected │ ──┘
+ evicted ◄───────── └───────────┘ ◄───────────── └───────────┘
+                                   demoted (when protected is full)
+```
+
+- ✅ One-time reads can never push out keys that were read more than once
+- ✅ Still just LRU lists, so every operation stays O(1)
+- ❌ The split is a tuning knob. If probation is too small, a new key can be evicted before its 2nd read ever comes. If it's too big, scans pollute more of the cache.
+
+Memcached's version has 3 segments (**HOT**, **WARM**, **COLD**) instead of 2, but it's the same idea: a key has to be read again to reach the protected part (WARM), and evictions come from the tail of COLD.
 
 🗣️ "Plain LRU is vulnerable to **scan pollution**, so for a local cache I'd use something like Caffeine's **W-TinyLFU**, which only admits a new entry if it's likely to be accessed more than the one it replaces."
 
