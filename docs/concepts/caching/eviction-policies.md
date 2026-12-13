@@ -61,7 +61,7 @@ Production grade caches often **combine recency and frequency** to get the best 
 
 - **Segmented LRU (SLRU)**: the cache is split into a "probation" area and a "protected" area. A key has to be read **twice** to get into the protected area, so a one-time scan can't push out your hot data. Explained step by step below. (**2Q** is a close cousin built on the same idea, and Memcached uses a segmented LRU too.)
 - **Adaptive Replacement Cache (ARC)**: balances a recency list and a frequency list, and adapts the split to the workload.
-- **W-TinyLFU**: a small LRU "window" for newcomers, then a frequency check with a compact counting sketch to decide if a newcomer deserves to replace an existing entry. Used by **Caffeine** (Java), and known for excellent hit ratios.
+- **W-TinyLFU**: a small LRU "window" for newcomers, then a frequency check with a compact counting sketch to decide if a newcomer deserves to replace an existing entry. Used by **Caffeine** (Java), and known for excellent hit ratios. Explained step by step below.
 
 #### Segmented LRU, step by step
 
@@ -93,6 +93,55 @@ new key ──────────► ┌───────────�
 - ❌ The split is a tuning knob. If probation is too small, a new key can be evicted before its 2nd read ever comes. If it's too big, scans pollute more of the cache.
 
 Memcached's version has 3 segments (**HOT**, **WARM**, **COLD**) instead of 2, but it's the same idea: a key has to be read again to reach the protected part (WARM), and evictions come from the tail of COLD.
+
+#### W-TinyLFU, step by step
+
+Every policy so far asks one question: **"who do I evict?"** W-TinyLFU asks a second one first: **"does this new key even deserve to get in?"** That's called an **admission policy**.
+
+Why ask it? In plain LRU and SLRU, **every new key is admitted**, and something else pays for it. Most new keys are read once and never again, so admitting them evicts a useful key for nothing. W-TinyLFU only lets a newcomer in if it's **more popular than the key it would replace**.
+
+It has 3 parts:
+
+- **Window** (small LRU, about 1% of the space): every new key lands here first, no questions asked.
+- **Main** (an SLRU, about 99% of the space): where the established keys live, split into probation and protected exactly like the section above.
+- **TinyLFU** (the admission filter): a compact counter that estimates **how often each key was requested recently**. It counts **every** request, including requests for keys that **aren't in the cache**.
+
+The rules:
+
+1. **Every request**: increment the key's counter in the filter, hit or miss.
+2. **Miss**: the new key goes to the front of the **window**.
+3. **Window is full**: its least recently used key falls off. It's now a **candidate** for main.
+4. **The duel**: compare the candidate's frequency with main's **victim** (the last key in main's probation). **The more popular one stays, the other is evicted.**
+5. **Hits inside main** behave like SLRU: a hit in probation promotes the key to protected, and so on.
+
+```text
+            ┌──────────────┐  falls off   ┌────────────────────────┐  wins   ┌───────────────┐
+new key ──► │ Window (LRU) │ ───────────► │ Admission filter:      │ ──────► │ Main (SLRU)   │
+            │ ~1% of space │  candidate   │ freq(candidate) vs     │         │ ~99% of space │
+            └──────────────┘              │ freq(main's victim)    │         └───────────────┘
+                                          └────────────────────────┘
+                                                      │ the loser is evicted
+                                                      ▼
+```
+
+**Why the window?** Without it, a brand new key always has a frequency of about 1, so it would lose every duel against established keys, even if it's about to become hot (a breaking news article). The window gives newcomers a short grace period to collect a few reads before they have to compete.
+
+**How does it count every key without using tons of memory?** With a **Count-Min Sketch**: a small, fixed-size array of tiny counters (4 bits each in Caffeine). Each key is hashed to a few counters. A request increments all of them, and the estimate is the **smallest** of them. Different keys can share a counter, so the estimate can be a bit too high, but never too low. The memory is a few bytes per cache entry, no matter how many distinct keys you see.
+
+**What about old popularity?** That was LFU's big weakness. Here, after a fixed number of requests (about 10× the cache size), **every counter is halved**. Yesterday's viral post fades out by itself, and the counts always reflect **recent** popularity.
+
+**Example**: main is full of hot keys that were each read around 50 times recently.
+
+- **A scan** reads `X1` to `X1000` once each. Every `X` passes through the window, falls off, and duels main's victim: frequency 1 vs 50. **The `X` loses every time**, and main isn't touched at all. Only the tiny window got churned.
+- **A key becoming hot**, `D`, gets rejected in its first duel with a frequency of 3. But the filter **remembers its count even after it's evicted**. By the time it's requested again and falls off the window, it's at 60 vs the victim's 50. **It wins, and gets in.**
+
+That last part is the big difference from plain LFU, which forgets a key's count the moment it's evicted.
+
+- ✅ **Near-optimal hit ratio** across very different workloads (scans, bursts, stable popularity)
+- ✅ Scan resistant, **and** gives new keys a fair chance (the window)
+- ✅ Built-in decay, and tiny memory overhead for the frequency counts
+- ❌ **Complex**. Don't write it yourself: use **Caffeine** (Java), or **Ristretto** (Go) for the same TinyLFU admission idea
+- ❌ Frequencies are estimates, and the window size matters. Caffeine handles that by **resizing the window automatically** based on the hit ratio it observes.
 
 🗣️ "Plain LRU is vulnerable to **scan pollution**, so for a local cache I'd use something like Caffeine's **W-TinyLFU**, which only admits a new entry if it's likely to be accessed more than the one it replaces."
 
@@ -162,17 +211,3 @@ Then watch:
 - **Hit ratio flat even after adding memory** → the problem isn't size. It's the access pattern (data read once) or the keys (too fine-grained).
 
 🗣️ "I'd size the cache for the **working set**, not the full dataset. Thanks to the power-law distribution, that's usually a small fraction of the data."
-
----
-
-## Minimal mental model (keep this)
-
-> **Expiration = time** (you set a TTL). **Eviction = space** (the policy picks a victim when full).
->
-> **LRU** is the default: recently used = likely to be used again. Its weakness is **scan pollution**.
->
-> **LFU** resists scans, but needs **decay** so old popularity doesn't stick forever.
->
-> Modern caches (**W-TinyLFU**, **ARC**, **segmented LRU**) combine recency and frequency.
->
-> In Redis, set **`maxmemory-policy`** on purpose. The default **`noeviction`** makes writes fail when memory is full.
