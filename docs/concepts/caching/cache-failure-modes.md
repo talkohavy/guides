@@ -1,25 +1,32 @@
 # Failure Modes
 
-> **A cache that works at low traffic can take your database down at high traffic. These are the classic ways it happens, and their named fixes.**
+The punch line:
+
+> **A cache that works at low traffic, can crash your database at high traffic.**
+
+Here are the classics, and their named fixes.
 
 ---
 
-## 1. The map
+## 1. The list of problems
 
-| Problem                      | What happens                                                    | Main fixes                                                           |
-| ---------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Cache stampede**           | A hot key expires, thousands of requests reload it at once      | Request coalescing, locks, early refresh, stale-while-revalidate     |
-| **Cache penetration**        | Requests for keys that **don't exist** always miss              | Negative caching, Bloom filter, input validation                     |
-| **Cache avalanche**          | **Many** keys expire together, or the whole cache goes down     | TTL jitter, high availability, protecting the database, warm-up      |
-| **Hot key**                  | One key gets so much traffic that one cache node can't handle it | Local (L1) cache, key replication                                   |
-| **Big key**                  | One huge value slows down everyone sharing the node             | Split, compress, or don't cache it                                   |
-| **Cold start**               | An empty cache after a deploy or restart sends everything to the DB | Cache warming, gradual traffic shifting                          |
+1. [Cache stampede](#2-cache-stampede-thundering-herd--dogpile)
+2. [Cache penetration](#3-cache-penetration)
+3. [Cache avalanche](#4-cache-avalanche)
+4. [Hot key](#5-hot-keys)
+5. [Big key](#6-big-keys)
+6. [Cold start](#7-cold-start--cache-warming)
 
 These names come up a lot in interviews, so it's worth knowing all of them. Penetration, breakdown (another name for a stampede on one hot key) and avalanche are often asked as a trio.
 
 ---
 
 ## 2. Cache stampede (thundering herd / dogpile)
+
+### In short
+
+- **Problem**: A hot key expires, thousands of requests reload it at once.
+- **Solution**: Request coalescing, locks, early refresh, stale-while-revalidate.
 
 ### The problem
 
@@ -37,23 +44,9 @@ Every one of those requests misses and runs the same expensive query. The databa
 
 **Only one request loads the value. Everyone else waits for that same result.**
 
-Inside one process, it's a map of in-flight promises:
+Inside each server, there's a map of in-flight promises. With 20 API servers, this cuts 500 database queries down to **at most 20** (one per server). Go has this built in. In Node.js you need to implement this yourself.
 
-```js
-const inFlight = new Map();
-
-function singleFlight(key, loader) {
-  if (inFlight.has(key)) return inFlight.get(key); // join the existing load
-
-  const promise = loader().finally(() => inFlight.delete(key));
-  inFlight.set(key, promise);
-  return promise;
-}
-
-const user = await singleFlight(`user:${id}`, () => loadUserIntoCache(id));
-```
-
-With 20 API servers, this cuts 500 database queries down to **at most 20** (one per server). Go has this built in (`golang.org/x/sync/singleflight`), and CDNs and Nginx have it too (`proxy_cache_lock`).
+🗣️ "To prevent a **cache stampede** on hot keys, I'd use **request coalescing**, so only one request per key goes to the database, and serve **stale-while-revalidate**, so users get the old value instantly while one background request refreshes it."
 
 ### - B. A distributed lock
 
@@ -100,28 +93,18 @@ value: { data, softExpiresAt: 12:00:00 }     real TTL: 12:05:00
 12:00:01  other requests → return the stale data (a refresh is already running)
 ```
 
-### - D. Probabilistic early expiration (XFetch)
-
-Instead of all requests discovering the expiry at the same moment, **each read has a small chance to refresh the value early**, and that chance grows as the expiry gets closer. One lucky request refreshes it before it actually expires. No locks, no coordination.
-
-```js
-// delta = how long the last recompute took, beta = aggressiveness (1 is a good default)
-function shouldRefreshEarly({ delta, expiresAt }, beta = 1) {
-  return Date.now() - delta * beta * Math.log(Math.random()) >= expiresAt;
-}
-```
-
-`Math.log(Math.random())` is a negative number, usually small, occasionally large. So most reads see "not yet", and as `expiresAt` approaches, one read will say "refresh now". Values that are slow to compute (big `delta`) refresh earlier.
-
-### - E. Refresh-ahead
+### - D. Refresh-ahead
 
 For a handful of known hot keys, **never let them expire**: a background job reloads them on a schedule. See [Caching Strategies](./caching-strategies.md#7-refresh-ahead).
-
-🗣️ "To prevent a **cache stampede** on hot keys, I'd use **request coalescing**, so only one request per key goes to the database, and serve **stale-while-revalidate**, so users get the old value instantly while one background request refreshes it."
 
 ---
 
 ## 3. Cache penetration
+
+### In short
+
+- **Problem**: Requests for keys that **don't exist** always miss.
+- **Solution**: Negative caching, Bloom filter, input validation.
 
 ### The problem
 
@@ -133,9 +116,13 @@ GET /users/99999999   → cache miss → DB: not found → nothing to cache
 ... 10,000 times per second
 ```
 
-Since there's nothing to cache, **every request goes to the database**. It can be a bug (a client looping over deleted IDs), or an **attack**: random IDs on purpose, to bypass your cache and hit the database directly.
+Since there's nothing to cache, **every request goes to the database!**
+
+It can be an **attacker** trying to take down your database, by bypassing your cache and hit the database directly.
 
 ### - A. Negative caching
+
+(Not a good solution ❌)
 
 **Cache the "not found" too**, with a short TTL:
 
@@ -164,7 +151,9 @@ async function getUser(id) {
 
 ### - B. Bloom filter
 
-Keep a [Bloom filter](../bloom-filter.md) of **all the IDs that exist**. Before touching the cache or the DB, ask it:
+Keep a [Bloom filter](../bloom-filter.md) of **all the IDs that exist**.
+
+Before touching the cache, or the DB, ask the Bloom Filter:
 
 - "**Definitely not**" → return 404 immediately. No cache, no database.
 - "**Maybe**" → continue as usual.
@@ -174,36 +163,53 @@ A Bloom filter holding 100 million IDs takes only about 120 MB at a 1% false pos
 ### - C. Validate input, and rate limit
 
 - Reject malformed IDs before any lookup (wrong format, negative, out of range).
-- **Rate limit** clients that produce lots of 404s. See [How to design a rate limiter?](../how-to-design-a-rate-limiter.md).
+- **Rate limit** clients that produce lots of 404s.
 
-🗣️ "To protect against **cache penetration**, I'd add **negative caching** with a short TTL for missing keys, and for random-key attacks, a **Bloom filter** in front, so IDs that definitely don't exist never reach the database."
+🗣️ "To protect against **cache penetration**, I'd put a **Bloom filter** of all existing IDs in front of the cache. If it says an ID definitely doesn't exist, we return a 404 right away, **without touching the cache or the database**. The bloom filter needs maintenance - every new ID needs to be added o the Bloom filter as well. Also, **I'll add validation on input and a rate limiter** for clients that produce lots of 404s."
+
+Only if asked to compare it against Negative caching, say:
+
+🗣️ "I prefer it over **negative caching**, because negative caching only helps **when the same missing key is requested again**: an **attacker sending random IDs gets a new miss every time**, and fills the cache with junk entries on top of that."
 
 ---
 
 ## 4. Cache avalanche
 
+### In short
+
+- **Problem**: **Many** keys expire together, or whole cache goes down, causing many misses to hit the DB.
+- **Solution**: TTL jitter, high availability, protecting the database, warm-up.
+
 ### The problem
 
-Not one key, but **a big part of the cache** misses at the same time:
+Not one key, but **a big part of the cache** misses at the same time.
 
-1. **Synchronized expiry**: you loaded 1 million keys during startup or a batch job, all with a TTL of exactly 1 hour. One hour later, they all expire in the same second.
+There are 2 ways this can happen:
+
+1. **Synchronized expiry**: you loaded 1 million keys during startup or a batch job, all with same TTL one hour. One hour later, they all expire at the same second.
 2. **The cache goes down**: a Redis node crashes or restarts, and its whole keyspace is suddenly a miss.
 
 Either way, the database gets the full, uncached traffic at once, and it was never sized for that.
 
 ### The fixes
 
-- **TTL jitter**: `ttl = base + random(0, 10%)`, so expiries spread out. See [Invalidation](./cache-invalidation.md#ttl-jitter).
-- **High availability**: run the cache with **replicas and automatic failover** (Redis Sentinel, Redis Cluster, or a managed service like ElastiCache), so a node crash doesn't empty the cache.
-- **Protect the database**: limit how many concurrent queries can reach it during a miss storm (a connection pool limit, a **circuit breaker**, or load shedding). Better to serve some errors than to lose the database for everyone.
-- **Multi-level caching**: a small local cache on each server absorbs part of the traffic even when the shared cache is gone.
-- **Serve stale**: if you have stale values (soft TTL), return them while the cache recovers.
+- To protect against **same time expiry**, use [TTL jitter](./cache-invalidation.md#ttl-jitter), so expiries spread out.
+- To protect against **cache system down**:
+  - (Cache Layer) use High availability tools. Run a cache system with replicas and automatic failover, so a node crash doesn't crash entire cache (Redis Sentinel, Redis Cluster).
+  - (Database Layer) Protect the database. To avoid **many requests overloading the database**, limit how many concurrent queries can reach. A connection pool limit. Better to serve some errors** than to **lose the database for everyone.
+  - (Application Layer) Add **Multi-level caching**, a small local cache on each server, **to absorb** part of the traffic, when the shared cache is gone.
+  - **Serve stale**: if you have stale values (soft TTL), return them while the cache recovers.
 
-🗣️ "To avoid an **avalanche**, I'd add **jitter** to the TTLs, run Redis with **replicas and automatic failover**, and put a **concurrency limit** in front of the database, so that if the cache does go down, the database degrades instead of collapsing."
+🗣️ "To avoid an **avalanche**, I'd add **jitter** to the TTLs, run Redis with **replicas and automatic failover**, and put a **concurrency limit** in front of the database, so that if the cache does go down, the database won't collapse."
 
 ---
 
 ## 5. Hot keys
+
+### In short
+
+- **Problem**: One key gets so much traffic that one cache node can't handle it.
+- **Solution**: Local (L1) cache, key replication.
 
 ### The problem
 
@@ -212,6 +218,7 @@ In a distributed cache, each key lives on **one node**. A celebrity's profile, a
 ### The fixes
 
 - **Local (L1) cache**: keep hot keys in each API server's memory for a few seconds. 50 servers × one read every 5 seconds is nothing, instead of 200,000 reads per second on one node.
+- **Read replicas** of the cache node, and spread reads across them.
 - **Key replication (key splitting)**: store N copies under different keys that land on different nodes, and read a random one:
 
   ```text
@@ -219,8 +226,6 @@ In a distributed cache, each key lives on **one node**. A celebrity's profile, a
   read:  config:global:{random 0-9}
   write: update all 10 copies
   ```
-
-- **Read replicas** of the cache node, and spread reads across them.
 
 **Detecting hot keys**: Redis has `redis-cli --hotkeys` (works with an LFU eviction policy), and most managed services show per-key metrics. In an interview, say you'd monitor per-node load, because an uneven node is the symptom.
 
