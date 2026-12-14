@@ -250,16 +250,21 @@ A single cached value of 10 MB: a huge JSON list, a user's full history, a set w
 
 ### The fixes
 
-- **Split it**: paginate (`feed:42:page:1`), or use a structure you can read partially (a hash, a sorted set with range reads) instead of one big blob.
+- **Split it**: use a partial structure, instead of one big blob.
 - **Compress** large values (gzip, zstd). Trades a little CPU for a lot of memory and bandwidth.
 - **Cache less**: only the fields the client actually needs.
-- **Find them**: `redis-cli --bigkeys` and `MEMORY USAGE key`.
+- **Find them**: `redis-cli --bigkeys`.
 
 🗣️ "I'd keep cached values small. For something like a user's full history, I'd cache **pages** or use a sorted set, so a read fetches only what it needs instead of moving a huge blob on every request."
 
 ---
 
 ## 7. Cold start & cache warming
+
+### In short
+
+- **Problem**: An empty cache after a deploy or restart sends everything to the DB.
+- **Solution**: Cache warming, gradual traffic shifting.
 
 ### The problem
 
@@ -297,21 +302,3 @@ async function cacheGet(key) {
 ```
 
 🗣️ "Cache calls have **tight timeouts**, and on errors we **fail open** and treat it as a miss, with a **circuit breaker** so we don't pay the timeout on every request. The cache is an optimization: if it's down, we should be slower, not broken."
-
----
-
-## Minimal mental model (keep this)
-
-> **Stampede**: one hot key expires, everyone reloads it. → **Coalesce** (one loader per key), **lock**, **refresh early**, **serve stale**.
->
-> **Penetration**: keys that don't exist always miss. → **Negative caching**, **Bloom filter**, input validation.
->
-> **Avalanche**: many keys expire together, or the cache dies. → **TTL jitter**, **replicas + failover**, **protect the database**.
->
-> **Hot key**: one key overloads one node. → **Local L1 cache**, **key replication**.
->
-> **Big key**: one huge value blocks a node. → **Split, compress, cache less**.
->
-> **Cold start**: empty cache after a deploy. → **Warm it**, shift traffic **gradually**.
->
-> The cache must make you **faster, never down**: tight timeouts, **fail open**, circuit breaker.
