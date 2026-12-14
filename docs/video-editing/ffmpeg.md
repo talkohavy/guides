@@ -252,3 +252,32 @@ ffmpeg -f lavfi -i color=c=blue:s=1280x720:d=60 -c:v libx264 -t 60 -pix_fmt yuv4
 | `-t 60`            | Duration again, just to be explicit.                               |
 | `-pix_fmt yuv420p` | Ensures compatibility with most players.                           |
 | `output.mp4`       | Output filename.                                                   |
+
+---
+
+## 9. How to crop a video to a single rectangle
+
+When the actual content is only one region of the frame (e.g. a clip with black bars or a second video stacked below it), keep just that rectangle throughout the whole video:
+
+```bash
+ffmpeg -i input.mp4 -vf "crop=576:424:0:132" -c:v libx264 -crf 26 -preset slow -c:a copy output.mp4
+```
+
+| Option         | Meaning                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `crop=w:h:x:y` | Width & height of the rectangle, then its top-left corner (`x` from the left, `y` from the top). |
+| `-c:v libx264` | Cropping requires re-encoding the video (can't use `-c:v copy`).                                 |
+| `-crf 26`      | Don't go too low: a low crf on a re-encode can produce a file larger than the original.          |
+| `-c:a copy`    | Audio is copied untouched.                                                                       |
+
+To find the coordinates, extract a frame and measure the rectangle in any image viewer:
+
+```bash
+ffmpeg -ss 3 -i input.mp4 -frames:v 1 frame.png
+```
+
+Or let FFmpeg detect black borders for you (prints a suggested `crop=...` value):
+
+```bash
+ffmpeg -i input.mp4 -t 30 -vf cropdetect -f null -
+```
