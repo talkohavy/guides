@@ -330,9 +330,53 @@ const sidebars: SidebarsConfig = {
           },
           items: [
             {
-              type: 'doc',
-              id: 'tech/caches/redis',
+              type: 'category',
               label: '- Redis',
+              link: {
+                type: 'generated-index',
+                title: 'Redis Guides',
+                description: 'All about Redis',
+                slug: '/redis',
+                keywords: ['redis'],
+              },
+              items: [
+                {
+                  type: 'doc',
+                  id: 'tech/caches/redis/getting-started',
+                  label: '- Getting Started',
+                  key: 'redis-getting-started',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/caches/redis/commands',
+                  label: '- General Commands',
+                  key: 'redis-commands',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/caches/redis/hashes',
+                  label: '- Hashes',
+                  key: 'redis-hashes',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/caches/redis/sets',
+                  label: '- Sets',
+                  key: 'redis-sets',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/caches/redis/sorted-sets',
+                  label: '- Sorted Sets',
+                  key: 'redis-sorted-sets',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/caches/redis/eviction-policy',
+                  label: '- Eviction Policy',
+                  key: 'redis-eviction-policy',
+                },
+              ],
             },
           ],
         },
