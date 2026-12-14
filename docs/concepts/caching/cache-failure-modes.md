@@ -146,7 +146,7 @@ async function getUser(id) {
 ```
 
 - ✅ Repeated lookups of the same missing key are free
-- ❌ Doesn't help against **random** keys (every key is new), and wastes memory on them
+- ❌ **Makes random-key attacks worse**: every random ID is a new miss, so the database still gets hit, **and** each one adds a junk entry to the cache. With LRU, millions of junk entries push out your real hot values, so real traffic starts missing and hitting the database too. The attacker ends up emptying your cache for you.
 - ⚠️ When the item is created, delete the negative entry (or keep its TTL short)
 
 ### - B. Bloom filter
@@ -235,9 +235,14 @@ In a distributed cache, each key lives on **one node**. A celebrity's profile, a
 
 ## 6. Big keys
 
+### In short
+
+- **Problem**: One huge value slows down everyone sharing the node.
+- **Solution**: Split, compress, or don't cache it.
+
 ### The problem
 
-A single cached value of 10 MB: a huge JSON list, a whole user's history, a set with millions of members.
+A single cached value of 10 MB: a huge JSON list, a user's full history, a set with millions of members.
 
 - Every read moves 10 MB over the network. At 1,000 reads per second, that's **10 GB per second** from one node.
 - In Redis, which handles commands one at a time per thread, a slow operation on a huge value **blocks everyone else** on that node for a moment.
