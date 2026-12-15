@@ -218,6 +218,11 @@ const sidebars: SidebarsConfig = {
                   id: 'concepts/how-to-design-a-system/examples/video-platform',
                   label: '- Video Platform',
                 },
+                {
+                  type: 'doc',
+                  id: 'concepts/how-to-design-a-system/examples/remote-file-browser',
+                  label: '- Remote File Browser',
+                },
               ],
             },
           ],

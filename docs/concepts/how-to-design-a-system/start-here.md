@@ -55,6 +55,10 @@ Almost every system design question is a remix of a few **archetypes**. Each arc
 
 Together they touch nearly every building block an interviewer expects: load balancers, caches, CDNs, SQL vs NoSQL, replication, sharding, queues, WebSockets, locking, idempotency, object storage, and background workers.
 
+### A bonus example: adding a feature to an existing system
+
+The five examples above start from a blank whiteboard. Real work (and some senior interviews) start from **"here's our system, add X"**. [Remote File Browser](./examples/remote-file-browser.md) is that scenario: a new feature inside an existing multi-tenant device-management SaaS. It adds a **Step 0: discovery** before the usual seven steps, and covers the **command & control** archetype: reaching one specific device among millions over persistent connections, and getting an answer back. Same archetype as MDM tools (Intune, Jamf), IoT fleet commands, and remote support tools.
+
 You already have 3 more classic questions covered in these concept guides:
 
 - [How to design a rate limiter?](../how-to-design-a-rate-limiter.md)
