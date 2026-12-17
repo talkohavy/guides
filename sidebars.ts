@@ -728,6 +728,102 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: 'category',
+              label: '- NATS',
+              link: {
+                type: 'generated-index',
+                title: 'NATS Guides',
+                description: 'All about NATS',
+                slug: '/nats',
+                keywords: ['nats', 'jetstream', 'messaging'],
+              },
+              items: [
+                {
+                  type: 'doc',
+                  id: 'tech/devops/nats/introduction',
+                  label: '- Introduction',
+                  key: 'nats-introduction',
+                },
+                {
+                  type: 'category',
+                  label: '- Fundamentals',
+                  key: 'nats-fundamentals',
+                  items: [
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/core-concepts',
+                      label: '- Core Concepts',
+                      key: 'nats-core-concepts',
+                    },
+                  ],
+                },
+                {
+                  type: 'category',
+                  label: '- Hands-On',
+                  key: 'nats-hands-on',
+                  items: [
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/running-nats-locally',
+                      label: '- Running NATS Locally',
+                    },
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/nodejs-setup',
+                      label: '- Node.js Setup',
+                      key: 'nats-nodejs-setup',
+                    },
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/publish-subscribe',
+                      label: '- Publish & Subscribe',
+                    },
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/request-reply',
+                      label: '- Request & Reply',
+                    },
+                  ],
+                },
+                {
+                  type: 'category',
+                  label: '- Persistence',
+                  key: 'nats-persistence',
+                  items: [
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/jetstream',
+                      label: '- JetStream',
+                    },
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/key-value-store',
+                      label: '- Key-Value Store',
+                    },
+                  ],
+                },
+                {
+                  type: 'category',
+                  label: '- Production',
+                  key: 'nats-production',
+                  items: [
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/production-checklist',
+                      label: '- Production Checklist',
+                      key: 'nats-production-checklist',
+                    },
+                    {
+                      type: 'doc',
+                      id: 'tech/devops/nats/cheat-sheet',
+                      label: '- Cheat Sheet',
+                      key: 'nats-cheat-sheet',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'category',
               label: '- Kubernetes',
               link: {
                 type: 'generated-index',
