@@ -2,9 +2,9 @@
 
 ## 1. Why JetStream?
 
-Core NATS **stores nothing**. If a subscriber is down, it misses the message. If it crashes mid-way, the message is gone.
+Core NATS **stores nothing**, not on disk and not in memory: a message is delivered to whoever is subscribed right now, and that's it. If a subscriber is down, it misses the message, and it's gone forever.
 
-**JetStream** is the part of NATS that **stores messages durably**. Messages are written to disk, replicated across servers, and stay there until a consumer confirms it has processed them. It's built into the same server, and turned on with `--jetstream`.
+**JetStream** is the part of NATS that **stores messages durably**. Messages are written to disk (the NATS servers' disks), replicated across servers, and stay there until a consumer confirms it has processed them. It's built into the same server, and turned on with `--jetstream`.
 
 ```text
 publisher ── "orders.created" ──► Stream "ORDERS" (on disk, replicated)
@@ -28,7 +28,7 @@ If you know Kafka: a **stream** is like a topic, and a **consumer** is like a co
   - `limits` (default): when a limit is hit. Messages stay even after they're consumed, so new consumers can replay history.
   - `workqueue`: as soon as a consumer acks it. Each message is processed once.
   - `interest`: once every consumer has acked it.
-- `storage`: `file` (durable) or `memory` (fast, lost on restart).
+- `storage`: `file` (durable) or `memory` (fast, lost on restart). A memory stream is still a stream, with acks, consumers and `js.publish()`. Don't confuse it with Core NATS, which doesn't keep messages anywhere.
 - `num_replicas`: how many servers keep a copy. 3 in production.
 
 **Consumer**: a cursor over a stream, with its own position and acknowledgements.
@@ -72,7 +72,30 @@ await jsm.streams.add({
 - **Durations are in nanoseconds.** `nanos(ms)` converts from milliseconds.
 - Calling `add()` again with the **same** config succeeds, so it's safe to run on every deploy. A **different** config fails. Use `jsm.streams.update()` to change it.
 
-## 4. Publish, with an acknowledgement
+## 4. Publishing to a stream
+
+### - A. `nc.publish()` vs. `js.publish()`
+
+A stream stores **every** message published to its subjects, no matter how it was sent. Even a plain `nc.publish('orders.created', ...)` lands in the `ORDERS` stream: the stream listens on the subject, and doesn't care which function sent the message.
+
+So the difference between the two calls is **what you get back**:
+
+|                                                            | `nc.publish()`          | `js.publish()`                                        |
+| ---------------------------------------------------------- | ----------------------- | ----------------------------------------------------- |
+| Is stored if a stream captures the subject?                | Yes                     | Yes                                                   |
+| Waits for the stream to confirm?                           | **No**, fire-and-forget | **Yes**, returns `{ stream, seq, duplicate }`         |
+| You find out if storing failed (server down, stream full)? | No                      | Yes, it throws                                        |
+| Deduplication with `msgID`                                 | No                      | Yes                                                   |
+| Sending to a subject that no stream captures               | Works: plain Core NATS  | **Fails**: nobody confirms it (see the warning below) |
+
+The rule:
+
+- **The subject belongs to a stream** → `js.publish()`. With `nc.publish()` the message is _probably_ stored, but if it isn't, you'll never know. That defeats the point of having a stream.
+- **The subject has no stream** (requests, live updates, cache invalidation) → `nc.publish()`. `js.publish()` would just fail in 100% of such cases.
+
+Receiving works the same way: `nc.subscribe('orders.created')` still sees new messages live, even though the stream also stores them. A JetStream consumer reads them **from the stream**, with acks and redelivery.
+
+### - B. Publish with an acknowledgement
 
 `js.publish()` waits until the stream has **stored** the message, and returns where it was stored:
 
@@ -86,7 +109,9 @@ const ack = await js.publish('orders.created', JSON.stringify(order), { msgID: o
 // { stream: 'ORDERS', seq: 1, duplicate: false }
 ```
 
-**Deduplication with `msgID`.** If you publish twice with the same `msgID` within the stream's `duplicate_window`, the second one is **not stored again**:
+### - C. Deduplication with `msgID`
+
+If you publish twice with the same `msgID` within the stream's `duplicate_window`, the second one is **not stored again**:
 
 ```text
 first publish  → { stream: 'ORDERS', seq: 1, duplicate: false }
@@ -96,10 +121,47 @@ second publish → { stream: 'ORDERS', seq: 1, duplicate: true }    ← same seq
 That makes retries safe: if a publish times out and you retry it, you won't get a duplicate order.
 
 :::warning
-If **no stream captures the subject** you publish to, `js.publish()` fails with `jetstream is not enabled`. That message is misleading: JetStream is enabled, there's just no stream for that subject. Check the stream's `subjects`.
+Remember how we created a stream?
+
+```ts
+const jsm = await jetstreamManager(nc);
+
+await jsm.streams.add({
+  name: 'ORDERS',
+  subjects: ['orders.>'],
+});
+```
+
+It captures `orders.>`, and nothing else. If you publish to a subject that **no stream captures**, for example `order.created` (a typo: "order", not "orders"), `js.publish()` fails with:
+
+```text
+jetstream is not enabled
+```
+
+Don't go checking the server: JetStream is running fine. `js.publish()` is a request under the hood, waiting for a stream to confirm. No stream listens to `order.created`, so nobody answers, and the client reports that as "JetStream isn't there".
+
+When you see this error, compare the subject you published to with your streams' subjects (`nats stream info ORDERS` shows them). It's almost always a typo, or a new subject that needs to be added to a stream.
 :::
 
 ## 5. Create a durable consumer
+
+### - A. What a consumer is
+
+A stream only **stores** messages. To **read** them, you need a consumer: an object that lives **on the NATS server** and remembers, for one reader:
+
+- **where it is** in the stream (which messages it has already been given)
+- **which messages are still waiting for an ack**, and when each one should be redelivered
+- **its rules**: which subjects it reads, how many retries, how long to wait for an ack
+
+Because all of that is on the server, your workers stay stateless. A worker can crash, restart, or be scaled to 10 copies, and the consumer still knows exactly what's done and what isn't.
+
+A stream can have **many consumers**, each with its own position. `billing` and `analytics` both read the `ORDERS` stream, and each gets **every** message, independently. A slow `analytics` doesn't hold back `billing`.
+
+A **durable** consumer has a name, and keeps existing when nobody is reading from it. That's what you want for a service. The alternative, an ephemeral consumer, is deleted automatically after it's been unused for a while.
+
+### - B. Create it
+
+Creating a consumer is a **setup step**, like creating the stream. Do it once, in a setup script or at service startup. The workers then attach to it by name, which is covered by the next section.
 
 ```js title="src/jetstream/setup.js"
 import { AckPolicy, DeliverPolicy } from '@nats-io/jetstream';
@@ -110,9 +172,102 @@ await jsm.consumers.add('ORDERS', {
   ack_policy: AckPolicy.Explicit,
   ack_wait: nanos(30_000), // redeliver if not acked within 30s
   max_deliver: 5, // give up after 5 attempts
+  max_ack_pending: 1000, // at most 1,000 unacked messages out at once
   deliver_policy: DeliverPolicy.All, // start from the first message in the stream
 });
 ```
+
+**This call is idempotent.** If `billing` already exists with the same config, nothing happens: no error, no second consumer, and its position isn't reset. So it's safe to run on every startup, even from several instances at once. It fails only if the config is **different** from the existing one (see [Changing a consumer later](#--d-changing-a-consumer-later)).
+
+### - C. The options, one by one
+
+**`durable_name`**: the consumer's name. Every worker that uses the name `billing` **shares** this consumer, and each message goes to only one of them. That's how you scale a consumer: run more workers with the same name.
+
+**`filter_subject`**: which part of the stream to read. The `ORDERS` stream captures `orders.>`, but billing only cares about `orders.created`. Without a filter, **the consumer reads every subject in the stream**. For several subjects, use `filter_subjects: ['orders.created', 'orders.paid']`.
+
+**`ack_policy`**: how messages are acknowledged:
+
+| Policy               | Meaning                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `AckPolicy.Explicit` | Every message must be acked on its own. **Use this one.**                                     |
+| `AckPolicy.All`      | Acking message 50 also acks everything before it. Only safe if you process strictly in order. |
+| `AckPolicy.None`     | No acks. A message counts as done the moment it's sent. Fast, but a crash loses it.           |
+
+**`ack_wait`**: how long the server waits for an ack before it assumes the worker died, and redelivers the message. Pick something comfortably longer than the slowest normal processing time. Too short, and messages get processed twice while the first attempt is still running. Too long, and a crashed worker's messages sit stuck until it expires. For jobs that occasionally run long, call `m.working()` to reset the timer.
+
+**`max_deliver`**: the maximum number of delivery attempts, including the first one. After that, the server stops redelivering that message. It doesn't delete it from the stream, the consumer just skips it. Without this limit, a message that always fails (a "poison message") is retried forever.
+
+**`backoff`**: instead of one fixed `ack_wait`, a list of delays, one per retry:
+
+```js
+max_deliver: 4,
+backoff: [nanos(1_000), nanos(10_000), nanos(60_000)], // retry after 1s, then 10s, then 60s
+```
+
+`max_deliver` must be **larger** than the number of backoff values, or the server rejects the config. In a test with `backoff: [200ms, 400ms, 800ms]` and a worker that never acked, the redeliveries came at 205 ms, 606 ms and 1,408 ms. Each gap matches the backoff list.
+
+**`max_ack_pending`**: how many messages can be **out at the same time without an ack**, across **all** workers sharing the consumer. When the limit is reached, the server stops handing out new messages until some are acked. It's the consumer's main brake. The default is 1,000. Lower it if each message is expensive (calling a payment provider), so a burst can't send 1,000 charges in flight at once.
+
+**`deliver_policy`**: where a **new** consumer starts reading:
+
+| Policy                                                               | Starts from                                                                                                         |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `DeliverPolicy.All` (default)                                        | The first message still in the stream                                                                               |
+| `DeliverPolicy.New`                                                  | Only messages published **after** the consumer was created                                                          |
+| `DeliverPolicy.Last`                                                 | The last message in the stream                                                                                      |
+| `DeliverPolicy.LastPerSubject` + a `filter_subject`                  | The last message of **each** subject: "the current state of everything". The filter is required, `'orders.>'` works |
+| `DeliverPolicy.StartSequence` + `opt_start_seq: 1500`                | A specific stream sequence number                                                                                   |
+| `DeliverPolicy.StartTime` + `opt_start_time: '2026-12-01T00:00:00Z'` | A point in time                                                                                                     |
+
+The starting point applies **only once**, when the consumer is created. After that, the consumer continues from its own position, even after every worker restarts.
+
+For example, say the `ORDERS` stream already holds messages 1 to 100, and you create `billing` with `DeliverPolicy.All`:
+
+1. **The consumer is created.** It has no position yet, so the server uses the policy: `All` means start at message 1.
+2. **Workers process and ack messages 1 to 60.** The server records that `billing` is done up to 60.
+3. **All the workers go down**, maybe because of a deploy or maybe a crash, and in the meantime, messages 101 to 120 are published.
+4. **The workers come back** and attach to `billing` by name. They continue from **message 61**, not from message 1, even though the policy says `All`.
+
+The workers restarted, but the consumer didn't. It lives on the NATS server, along with its position. That clears up two common worries:
+
+- **"If I set DeliverPolicy option to `All`, will every deploy reprocess the whole stream?"** No. `All` only applied when the consumer was created.
+- **"If I set DeliverPolicy option to `New`, will I miss messages published while my workers were down?"** No. `New` only skips what was published before the consumer was **created**. Messages 101 to 120 would still be waiting.
+
+Messages that were handed to a worker but not acked before it went down are delivered again after `ack_wait`, so a few may be processed twice.
+
+If you **delete** the consumer and create it again, it's a new consumer with no position, so the policy applies again. With `All`, that means reprocessing everything still in the stream.
+
+### - D. Changing a consumer later
+
+- Calling `jsm.consumers.add()` with a **different** config doesn't change the consumer. It fails with `consumer already exists`. To change settings, use `update()`:
+
+```js
+await jsm.consumers.update('ORDERS', 'billing', { max_deliver: 10 });
+```
+
+- Some settings can't be changed after creation. `deliver_policy` is one of them: the update fails with `deliver policy can not be updated`. To start from a different point, delete the consumer and create it again.
+
+### - E. Checking on a consumer
+
+```js
+const info = await jsm.consumers.info('ORDERS', 'billing');
+
+info.num_pending; // in the stream, not yet given to any worker: the backlog
+info.num_ack_pending; // given to a worker, not yet acked: in progress, or stuck
+info.num_redelivered; // messages that needed more than one attempt
+```
+
+From the terminal, `nats consumer info ORDERS billing` shows the same numbers. A `num_pending` that keeps growing means the workers can't keep up. Add workers.
+
+### - F. When you don't need a durable consumer
+
+To just read through a stream once (a script, a debugging tool, rebuilding a cache), skip the setup and ask for an **ordered consumer**, by giving only the stream name:
+
+```js
+const consumer = await js.consumers.get('ORDERS'); // no consumer name: a temporary, ordered consumer
+```
+
+It delivers every message strictly in order, needs no acks, and the server deletes it automatically once you stop using it.
 
 ## 6. Consume continuously
 
@@ -187,7 +342,7 @@ nats stream add ORDERS --subjects 'orders.>' --storage file --retention limits -
 nats stream ls
 nats stream info ORDERS
 
-nats pub orders.created '{"id":"o-1"}'
+nats pub orders.created '{"id":"o-1"}'   # a plain publish, but ORDERS stores it anyway
 
 nats consumer add ORDERS billing --filter orders.created --ack explicit --pull --defaults
 nats consumer next ORDERS billing      # fetch one message and ack it
