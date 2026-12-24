@@ -802,23 +802,10 @@ const sidebars: SidebarsConfig = {
                   ],
                 },
                 {
-                  type: 'category',
-                  label: '- Production',
-                  key: 'nats-production',
-                  items: [
-                    {
-                      type: 'doc',
-                      id: 'tech/devops/nats/production-checklist',
-                      label: '- Production Checklist',
-                      key: 'nats-production-checklist',
-                    },
-                    {
-                      type: 'doc',
-                      id: 'tech/devops/nats/cheat-sheet',
-                      label: '- Cheat Sheet',
-                      key: 'nats-cheat-sheet',
-                    },
-                  ],
+                  type: 'doc',
+                  id: 'tech/devops/nats/production-checklist',
+                  label: '- Production Checklist',
+                  key: 'nats-production-checklist',
                 },
               ],
             },

@@ -26,7 +26,7 @@ If you know Kafka: a **stream** is like a topic, and a **consumer** is like a co
 - **Limits**: how long and how much to keep: `max_age`, `max_bytes`, `max_msgs`. Always set at least one.
 - `retention`: when messages are deleted:
   - `limits` (default): when a limit is hit. Messages stay even after they're consumed, so new consumers can replay history.
-  - `workqueue`: as soon as a consumer acks it. Each message is processed once.
+  - `workqueue`: as soon as a consumer acks it. See [Work queues](#8-work-queues).
   - `interest`: once every consumer has acked it.
 - `storage`: `file` (durable) or `memory` (fast, lost on restart). A memory stream is still a stream, with acks, consumers and `js.publish()`. Don't confuse it with Core NATS, which doesn't keep messages anywhere.
 - `num_replicas`: how many servers keep a copy. 3 in production.
@@ -306,6 +306,41 @@ consume got orders.created seq 1  redelivered true   deliveryCount 2
 - After `max_deliver` attempts, the server stops redelivering. JetStream has no built-in dead letter queue. A common pattern: when `deliveryCount` reaches the limit, publish the message to a `dlq.orders` subject captured by another stream, then `term()` it.
 - **Scaling**: run the same worker several times. All instances share the `billing` consumer, and each message goes to one of them.
 
+:::info
+**Dead Letter Queue** (DLQ)
+
+A **dead letter queue** is a separate place for messages that failed every attempt, so someone can inspect them, fix the problem, and maybe send them again.
+
+"No built-in" means **JetStream won't move failed messages there for you**. In SQS, for example, you configure "after 5 failed attempts, move the message to this other queue", and the server does it. JetStream has no such setting.
+
+What happens instead, with `max_deliver: 5`:
+
+1. Order `o-1` fails 5 times.
+2. The server stops delivering it to `billing`.
+3. Your code isn't told that it was given up on. The message is still in the `ORDERS` stream until the stream's limits remove it, but `billing` will never see it again.
+
+So that order is never charged, and unless you're watching for it, nobody notices.
+
+That's why you build the DLQ yourself, in the worker. On the last attempt, it saves a copy elsewhere before giving up:
+
+```js
+} catch (err) {
+  if (m.info.deliveryCount >= 5) { // same number as max_deliver
+    await js.publish('dlq.orders', m.data); // save a copy for a human to look at
+    m.term(); // tell the server: don't deliver this again
+  } else {
+    m.nak(5000); // try again in 5 seconds
+  }
+}
+```
+
+`dlq.orders` is just a regular subject, so **you need to create a stream that captures it**, for example `ORDERS_DLQ`. Otherwise `js.publish()` fails with the misleading "jetstream is not enabled" error from before.
+
+There's one gap: if the worker **crashes** on the 5th attempt, the `catch` never runs, and no copy is saved. For that case, the server publishes a notification when a message hits `max_deliver`, on a subject starting with `$JS.EVENT.ADVISORY.CONSUMER.MAX_DELIVERIES`. It contains the message's sequence number, not its content, so you can use it for an alert or to fetch the original from the stream.
+
+Kafka brokers don't have a built-in DLQ either, which is why your Kafka guide has a page on building one.
+:::
+
 ## 7. Fetch a batch
 
 For batch jobs or cron-style processing, `fetch()` gets up to N messages and returns:
@@ -322,7 +357,9 @@ for await (const m of batch) {
 
 ## 8. Work queues
 
-With `retention: RetentionPolicy.Workqueue`, a message is **deleted as soon as it's acked**. Each message is processed exactly once by one worker. That's the durable version of a [queue group](./publish-subscribe.md#5-queue-groups-share-the-work):
+### - A. What a work queue is
+
+A **work queue** is a _stream_ with `retention: RetentionPolicy.Workqueue`. Each message goes to one worker at a time, and is **deleted from the stream as soon as it's acked**:
 
 ```js
 await jsm.streams.add({
@@ -333,7 +370,36 @@ await jsm.streams.add({
 });
 ```
 
-Unlike a Core NATS queue group, if a worker crashes mid-email, the message isn't lost: it's redelivered to another worker after `ack_wait`.
+You read from it like from any other stream: create a durable consumer, and run several workers that share it.
+
+If a worker crashes mid-email, the message isn't lost: it's redelivered to another worker after `ack_wait`. That also means a message **can be processed twice**, if a worker sends the email but crashes before the ack. So handlers should tolerate duplicates.
+
+A work queue is for **one kind of worker**. Two consumers can't read the same subject, and the server refuses to create the second one. If `billing` and `analytics` both need every message, use a regular stream.
+
+### - B. Queue groups vs. work queues
+
+The names are easy to mix up, because both share work between workers. The difference is whether there's a stream:
+
+- A [**queue group**](./publish-subscribe.md#5-queue-groups-share-the-work) is a **Core NATS** feature: subscribers that share a `queue` name. It stores nothing.
+- A **work queue** is a **JetStream** feature: a retention setting on a stream. The messages are stored until they're acked.
+
+There's also a third option, which this page has used all along: several workers sharing one consumer on a **regular** stream, like `billing`.
+
+|                                           | Work is shared? | Survives a worker crash? | When is a message deleted?       |
+| ----------------------------------------- | --------------- | ------------------------ | -------------------------------- |
+| **Queue group**                           | Yes             | **No**                   | It's never stored                |
+| **Regular stream** + a shared consumer    | Yes             | Yes                      | When the stream's limits are hit |
+| **Work queue stream** + a shared consumer | Yes             | Yes                      | As soon as it's acked            |
+
+How to choose:
+
+- **Losing a message is fine, or the caller is waiting for a reply and can retry** → queue group. This is what [request/reply services](./request-reply.md#1-the-responder-a-service) use.
+- **The job must happen, and nobody needs the message afterwards** (send an email, resize an image) → work queue.
+- **The job must happen, and others need the message too, or you may want to replay it** (`orders.created`) → regular stream.
+
+:::info
+A queue group can subscribe to a subject that a stream also captures, but that doesn't make the group durable. The stream stores its copy, while the group still gets only the live one. To benefit from the stream, read through a consumer.
+:::
 
 ## 9. The same from the CLI
 

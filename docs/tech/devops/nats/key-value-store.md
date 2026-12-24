@@ -29,7 +29,7 @@ export const flags = await kvm.create('feature-flags', {
 });
 ```
 
-`create()` opens the bucket if it already exists. To open an existing bucket without risking creating it, use `kvm.open('feature-flags')`.
+`kvm.create()` is **idempotent**. It opens an existing bucket, and if one doesn't exist first - it creates it. If you only want to open an existing bucket, and definitely not create a new one, use `kvm.open('feature-flags')` instead.
 
 ## 3. Put, get, delete
 

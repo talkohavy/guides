@@ -84,7 +84,7 @@ Run this file 3 times, publish 300 messages, and each worker gets roughly a thir
 worker a: 96    worker b: 99    worker c: 105
 ```
 
-Remember that Core NATS doesn't store messages: if a worker crashes mid-email, that email is lost. For work that must happen, use a [JetStream work queue](./jetstream.md#8-work-queues).
+Remember that Core NATS doesn't store messages: if a worker crashes mid-email, that email is lost. For work that must happen, use a [JetStream work queue](./jetstream.md#8-work-queues). The names are similar, but they're different features: see [Queue groups vs. work queues](./jetstream.md#--b-queue-groups-vs-work-queues).
 
 ## 6. Headers
 
