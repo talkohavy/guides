@@ -133,7 +133,7 @@ The TTL is the last line of defense: if every retry fails, the stale entry still
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | The cache is (almost) always fresh after a write | **Slower writes**: every write pays for 2 systems                                                                                             |
 | Reads right after a write are hits               | Caches data that may never be read (**cache pollution**)                                                                                      |
-| Simple read path                                 | Not atomic: if the cache write fails after the DB write, they diverge (see [above](#what-if-the-db-write-succeeds-but-the-cache-write-fails)) |
+| Simple read path                                 | Not atomic: if the cache write fails after the DB write, they diverge (see [above](#b-what-if-the-db-write-succeeds-but-the-cache-write-fails)) |
 |                                                  | Concurrent writers can leave the cache with the older value (see [Invalidation](./cache-invalidation.md#--answer-for-1-update-the-cache-or-delete-it))     |
 
 🗣️ "Write-through keeps the cache warm for data that's read right after it's written, like a user's own profile after they edit it. The price is higher write latency, and I'd still keep a TTL as a safety net in case the two ever diverge."
