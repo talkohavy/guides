@@ -1293,9 +1293,55 @@ const sidebars: SidebarsConfig = {
           label: '- Linux',
           items: [
             {
-              type: 'doc',
-              id: 'tech/linux/tips-and-tricks',
-              label: '- Tips and Tricks',
+              type: 'category',
+              label: '- CLI Tools',
+              items: [
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/find',
+                  label: '- find',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/ifconfig',
+                  label: '- ifconfig',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/ip',
+                  label: '- ip',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/journalctl',
+                  label: '- journalctl',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/ps',
+                  label: '- ps',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/scp',
+                  label: '- scp',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/tar',
+                  label: '- tar',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/vim',
+                  label: '- vim',
+                },
+                {
+                  type: 'doc',
+                  id: 'tech/linux/cli-tools/wc',
+                  label: '- wc',
+                },
+              ],
             },
             {
               type: 'doc',
@@ -1304,53 +1350,13 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: 'doc',
-              id: 'tech/linux/find',
-              label: '- Find',
-            },
-            {
-              type: 'doc',
-              id: 'tech/linux/ifconfig',
-              label: '- ifconfig',
-            },
-            {
-              type: 'doc',
-              id: 'tech/linux/ip',
-              label: '- ip',
-            },
-            {
-              type: 'doc',
-              id: 'tech/linux/journalctl',
-              label: '- JournalCtl',
-            },
-            {
-              type: 'doc',
               id: 'tech/linux/linux-install',
-              label: '- Linux Install',
+              label: '- Install & Upgrade',
             },
             {
               type: 'doc',
-              id: 'tech/linux/ps',
-              label: '- ps',
-            },
-            {
-              type: 'doc',
-              id: 'tech/linux/scp',
-              label: '- Scp',
-            },
-            {
-              type: 'doc',
-              id: 'tech/linux/tar',
-              label: '- Tar',
-            },
-            {
-              type: 'doc',
-              id: 'tech/linux/vim',
-              label: '- Vim',
-            },
-            {
-              type: 'doc',
-              id: 'tech/linux/wc',
-              label: '- wc',
+              id: 'tech/linux/tips-and-tricks',
+              label: '- Tips and Tricks',
             },
           ],
         },
