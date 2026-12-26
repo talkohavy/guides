@@ -1289,6 +1289,72 @@ const sidebars: SidebarsConfig = {
           ],
         },
         {
+          type: 'category',
+          label: '- Linux',
+          items: [
+            {
+              type: 'doc',
+              id: 'tech/linux/tips-and-tricks',
+              label: '- Tips and Tricks',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/debug-a-running-node-server',
+              label: '- Debug Node server',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/find',
+              label: '- Find',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/ifconfig',
+              label: '- ifconfig',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/ip',
+              label: '- ip',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/journalctl',
+              label: '- JournalCtl',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/linux-install',
+              label: '- Linux Install',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/ps',
+              label: '- ps',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/scp',
+              label: '- Scp',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/tar',
+              label: '- Tar',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/vim',
+              label: '- Vim',
+            },
+            {
+              type: 'doc',
+              id: 'tech/linux/wc',
+              label: '- wc',
+            },
+          ],
+        },
+        {
           type: 'doc',
           id: 'tech/micro-frontends',
           label: '- Micro-Frontends',
@@ -1538,72 +1604,6 @@ const sidebars: SidebarsConfig = {
           type: 'doc',
           id: 'tech/syntax-highlighting',
           label: '- Syntax Highlighting',
-        },
-        {
-          type: 'category',
-          label: '- Terminal God',
-          items: [
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/tips-and-tricks',
-              label: '- Tips and Tricks',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/debug-a-running-node-server',
-              label: '- Debug Node server',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/find',
-              label: '- Find',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/ifconfig',
-              label: '- ifconfig',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/ip',
-              label: '- ip',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/journalctl',
-              label: '- JournalCtl',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/linux-install',
-              label: '- Linux Install',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/ps',
-              label: '- ps',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/scp',
-              label: '- Scp',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/tar',
-              label: '- Tar',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/vim',
-              label: '- Vim',
-            },
-            {
-              type: 'doc',
-              id: 'tech/terminal-god/wc',
-              label: '- wc',
-            },
-          ],
         },
         {
           type: 'category',
