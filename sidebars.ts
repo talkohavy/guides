@@ -1598,6 +1598,11 @@ const sidebars: SidebarsConfig = {
               id: 'tech/terminal-god/vim',
               label: '- Vim',
             },
+            {
+              type: 'doc',
+              id: 'tech/terminal-god/wc',
+              label: '- wc',
+            },
           ],
         },
         {
